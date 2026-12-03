@@ -1,0 +1,2496 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fdeef1">
+<meta name="description" content="Première NSI : TP Frozen, fonctions spécifiées et testées, flocons de neige avec la tortue Python, directement dans le navigateur.">
+<title>TP Frozen · Fonctions et turtle · Première NSI</title>
+<link rel="stylesheet" href="../../../assets/nsi-pastel.css">
+<style>
+/* ---------- Compléments propres au TP (dans la DA nsi-pastel) ---------- */
+:root{--cl-violet:#86648f;--cl-violet-dark:#705078;--cl-rose-soft:#faedf2;--cl-lav-soft:#f1ecf8;--cl-code:#fffaf8;--cl-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+code{font-family:var(--cl-mono);font-size:.88em;background:var(--cl-rose-soft);color:#844360;padding:.08em .38em;border-radius:5px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.hero .meta .badge{margin:0}
+.statusrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
+.pystatus{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 13px;font-size:13px;font-weight:650}
+.pystatus .dot{width:9px;height:9px;border-radius:50%;background:#d9a441}
+.pystatus.ok .dot{background:#4f9a72}
+.pystatus.ko .dot{background:#c2505a}
+.progress{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650;color:var(--muted)}
+.bar{flex:1;height:8px;background:#fff;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#dfa6bd,var(--cl-violet));transition:width .4s}
+.level-shortcuts{display:flex;flex-wrap:wrap}
+.level-shortcuts a{text-decoration:none}
+.level-shortcuts a:hover{background:var(--cl-rose-soft)}
+.level-shortcuts a.done::after{content:" ✓";color:#4f7d63;font-weight:700}
+
+.cl-step{scroll-margin-top:20px;border-top:3px solid #dfa6bd}
+.cl-step.lavender{border-top-color:#c4b3de}
+.cl-step .badge{margin-bottom:12px}
+.cl-step h2 code{font-size:.8em}
+.cl-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card .cl-lead{font-size:16px}
+.card ol.cl-list{color:var(--muted);font-size:15px;padding-left:1.3em;margin:0 0 16px}
+.card ol.cl-list li{margin:.25em 0}
+
+.cl-box{border-radius:14px;padding:13px 17px;margin:14px 0;border:1px solid}
+.card .cl-box p{color:var(--ink);margin:.3em 0}
+.cl-box ol{margin:.2em 0;padding-left:1.3em}
+.cl-box li{margin:.3em 0}
+.cl-box::before{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:750;margin-bottom:4px}
+.cl-predict{background:#fff8ef;border-color:#f1dfc6}
+.cl-predict::before{content:"🔮 Prédis";color:#8a5a22}
+.cl-learn{background:var(--cl-lav-soft);border-color:#ddd2ec}
+.cl-learn::before{content:"💡 À retenir";color:#705689}
+.cl-challenge{background:var(--cl-rose-soft);border-color:#efd3df}
+.cl-challenge::before{content:"🎯 Défis";color:#94516f}
+
+details{margin:8px 0}
+details>summary{cursor:pointer;font-weight:650;font-size:15px;color:#94516f;list-style:none;display:inline-flex;gap:6px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";transition:transform .2s}
+details[open]>summary::before{transform:rotate(90deg)}
+details .inner{margin-top:8px;padding:12px 16px;background:#fff;border:1px dashed #e3bfd0;border-radius:12px;font-size:15px}
+.card details .inner p{color:var(--ink);margin:.3em 0 .6em}
+pre.snip{font-family:var(--cl-mono);font-size:13px;background:var(--cl-code);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto;margin:8px 0;line-height:1.55}
+table.memo{width:100%;border-collapse:collapse;font-size:14px}
+table.memo th,table.memo td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.memo th{background:var(--cl-rose-soft);color:#844360}
+table.memo td:first-child{white-space:nowrap}
+
+.done-check{display:inline-flex;align-items:center;gap:10px;margin-top:8px;font-weight:650;font-size:14px;cursor:pointer;background:var(--cl-rose-soft);color:#844360;border-radius:10px;padding:8px 14px 8px 10px;user-select:none}
+.done-check input{width:18px;height:18px;accent-color:var(--cl-violet)}
+.done-check:has(input:checked){background:#e8f3ec;color:#3f6d53}
+
+/* ---------- atelier de code ---------- */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0 10px;align-items:start}
+.editor-col,.stage-col{min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.btn{font:inherit;font-weight:650;font-size:13.5px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--cl-rose-soft)}
+.btn:active{transform:translateY(1px)}
+.btn.run{background:var(--cl-violet);border-color:var(--cl-violet);color:#fff}
+.btn.run:hover{background:var(--cl-violet-dark)}
+.btn[disabled]{opacity:.5;cursor:wait}
+.editor{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--cl-code);height:var(--h,300px);min-height:160px;resize:vertical}
+.gutter{flex:none;padding:12px 8px 12px 10px;background:var(--cl-rose-soft);color:#c391a8;font:13.5px/1.55 var(--cl-mono);text-align:right;user-select:none;overflow:hidden;white-space:pre}
+.gutter .bad{color:#fff;background:#b03f4b;border-radius:4px;padding:0 3px}
+.editor textarea{flex:1;border:0;outline:0;resize:none;margin:0;padding:12px;background:transparent;color:var(--ink);font:13.5px/1.55 var(--cl-mono);white-space:pre;overflow:auto;tab-size:4;-moz-tab-size:4;min-width:0}
+.editor:focus-within{border-color:#c79ab4;box-shadow:0 0 0 3px #94516f1f}
+.card p.hint-keys{font-size:12px;margin:6px 2px 0}
+.console{margin-top:8px;border-radius:12px;font:13px/1.5 var(--cl-mono);padding:9px 12px;white-space:pre-wrap;word-break:break-word;display:none}
+.console.out{display:block;background:#f7f0f4;border:1px solid var(--line);color:var(--ink)}
+.console.err{display:block;background:#fcecee;border:1px solid #f0c8cd;color:#9b3340}
+.console.err b{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.console.info{display:block;background:var(--cl-lav-soft);border:1px solid #ddd2ec;color:#5f4878;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:600}
+.stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .coords{position:absolute;right:8px;bottom:8px;font:12px var(--cl-mono);background:#ffffffdd;border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--muted);pointer-events:none;opacity:0;transition:opacity .2s}
+.stage:hover .coords{opacity:1}
+.stage .placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#c9a3b6;font-weight:600;padding:20px;pointer-events:none}
+.stage-tools{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:9px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.checklist{list-style:none;padding:0;margin:8px 0 16px}
+.checklist li{margin:7px 0;font-size:15px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checklist input{width:18px;height:18px;margin-top:3px;accent-color:var(--cl-violet);flex:none}
+@media(max-width:860px){.lab,.cl-cols{grid-template-columns:1fr}}
+@media print{.level-shortcuts,.toolbar,.stage-tools,.done-check,header nav{display:none}}
+
+/* ---------- défis ---------- */
+.cl-cols>*{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto}
+@media(max-width:600px){table.memo td:first-child{white-space:normal}}
+.defi{margin:30px 0 0;padding-top:24px;border-top:1px dashed var(--line);scroll-margin-top:20px}
+.cl-step>.badge+h2+.defi,.cl-step>.badge+h2+.cl-lead+.defi{border-top:0;padding-top:4px;margin-top:10px}
+.defi>.badge{background:var(--cl-lav-soft);color:#705689}
+.defi h3{margin:0 0 10px}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+.brief-text p{color:var(--ink)!important;font-size:16px!important}
+.targets{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.target{margin:0;width:220px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #966e7d12}
+.target svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.target figcaption{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#94516f;text-align:center;padding:6px 8px;background:var(--cl-rose-soft)}
+.qq{display:inline-block;background:#fff;color:#94516f;border-radius:6px;padding:0 6px;font-weight:800}
+.blockly{display:inline-block;margin:6px 0 4px;padding:12px 14px;background:#f7f4f6;border:1px solid var(--line);border-radius:14px;font-size:14px}
+.brief-text p.blockly-cap,.blockly-cap{font-size:11px!important;letter-spacing:1px;text-transform:uppercase;font-weight:750;color:var(--muted)!important;margin:0 0 8px!important}
+.blk{color:#fff;font-weight:650;padding:5px 12px;border-radius:7px;margin:3px 0;width:max-content;max-width:100%}
+.blk.ev{background:#f0a23a;border-radius:12px 12px 7px 7px}
+.blk.mv{background:#3aa6b9}
+.blk.col{background:#4a90d9}
+.blk.circ{background:#6aa636}
+.blk.loop{background:#e2459a;padding:6px 10px 10px}
+.blk.loop>span{display:block;margin-bottom:4px}
+.blk-in{padding-left:14px}
+.blk .qq{color:#94516f}
+/* indices */
+.hints{margin:12px 0 4px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.hint{width:100%;border-radius:14px;padding:12px 16px;background:#fffdf4;border:1px solid #f0e2b8}
+.hint::before{content:"💡 " attr(data-label);display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:750;color:#8a6a1f;margin-bottom:4px}
+.hint.sol{background:#eef6f1;border-color:#c9e3d3}
+.hint.sol::before{content:"✅ " attr(data-label);color:#3f6d53}
+.card .hint p{color:var(--ink);margin:.3em 0 .6em}
+.card .hint p:last-child{margin-bottom:0}
+.hint-btn{background:#fff8e6;border-color:#f0e2b8;color:#7a5a12}
+.hint-btn:hover{background:#fdf0cc}
+.hint-btn.sol-btn{background:#eef6f1;border-color:#c9e3d3;color:#3f6d53}
+/* fonctions */
+.fn-why{color:var(--ink);font-size:15px;padding-left:1.2em;margin:0}
+.fn-why li{margin:.45em 0}
+.anatomy{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.an-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.an-row code{background:none;padding:0;color:var(--ink);font-size:13px;white-space:pre;line-height:1.6;overflow-x:auto}
+.an-row span{font-size:13.5px;color:var(--muted)}
+.anatomy .k{color:#b0417a}
+.anatomy .n{color:#3a7f9a}
+.anatomy .p{color:#7a54a8}
+.anatomy .v{color:#b8701e}
+.fn-cols h3{margin-top:4px}
+/* couleurs */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.sw{display:flex;flex-direction:column;align-items:flex-start;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.sw span{width:100%;height:20px;border-radius:6px;border:1px solid #0000001a;margin-bottom:4px}
+.sw small{color:var(--muted);font-family:var(--cl-mono)}
+.card p.sw-note{font-size:13px;margin-top:8px}
+@media(max-width:860px){.brief{grid-template-columns:1fr}.targets{justify-content:flex-start}.an-row{grid-template-columns:1fr}}
+@media(max-width:500px){.target{width:calc(50% - 6px)}.targets .target:only-child{width:240px}}
+</style>
+</head>
+<body class="level-page">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header><div class="wrap top"><a class="brand" href="../../../index.html"><img src="../../../assets/avatar-nsi-nuit-du-code.png" alt="" width="52" height="52"><span>Maths &amp; informatique<small>Spécialité NSI</small></span></a><nav aria-label="Navigation principale"><a href="../../../index.html">Accueil</a><a href="../../index.html" aria-current="page">Cours &amp; TP</a><a href="../../../index.html#team">Projets des élèves</a><a href="../../../../maths-info/index.html">Mathématiques ↗</a></nav></div></header>
+<main id="contenu" class="wrap">
+
+<section class="hero">
+  <div>
+    <p class="eyebrow">Spécialité NSI · Première · TP Frozen</p>
+    <h1>Des flocons de neige<br><em>et des fonctions bien faites.</em></h1>
+    <p class="intro">Comme Elsa sur code.org, mais en vrai Python : chaque défi te montre un flocon à obtenir. Tu écris des fonctions <strong>spécifiées</strong>, <strong>testées</strong> et réutilisables, et tu les assembles pour construire des dessins de plus en plus riches, jusqu'au flocon de Koch.</p>
+    <div class="meta"><span class="badge">⏱ 2 séances</span><span class="badge">🐍 fonctions · docstring · assert</span><span class="badge">8 exercices + défi libre</span></div>
+    <div class="statusrow">
+      <span class="pystatus" id="pystatus" role="status"><span class="dot"></span><span class="txt">Python se charge…</span></span>
+      <div class="progress"><span id="progtxt">0 / 10 étapes</span><div class="bar"><span id="progbar"></span></div></div>
+    </div>
+  </div>
+  <img class="avatar" src="../../../assets/avatar-nsi-nuit-du-code.png" width="1254" height="1254" alt="">
+</section>
+
+<nav class="level-shortcuts" aria-label="Exercices du TP">
+  <a href="../index.html">← Première</a>
+  <a href="#depart">Mode d'emploi</a>
+  <a href="#ex1" data-step="1">1 · Échauffement</a>
+  <a href="#rappels" data-step="2">Afficher ou renvoyer</a>
+  <a href="#qualite" data-step="q">Documenter, tester, nommer</a>
+  <a href="#ex2" data-step="3">2 · Polygones</a>
+  <a href="#ex3" data-step="4">3 · Carrés et étoiles</a>
+  <a href="#ex4" data-step="5">4 · Couleurs</a>
+  <a href="#ex5" data-step="6">5 · Parallélogrammes</a>
+  <a href="#ex6" data-step="7">6 · Cercles</a>
+  <a href="#ex7" data-step="8">7 · Branches</a>
+  <a href="#ex8" data-step="9">8 · Koch</a>
+  <a href="#libre">Défi libre</a>
+  <a href="#galerie">À rendre</a>
+</nav>
+
+<section id="depart" class="cl-cols">
+  <div class="card">
+    <span class="badge">Mode d'emploi</span>
+    <h2>Comment ça marche ?</h2>
+    <ol class="cl-list">
+      <li>Chaque défi te montre un <strong>objectif</strong> : c'est <strong>toi</strong> qui écris le programme pour l'obtenir.</li>
+      <li>Clique sur <strong>▶ Exécuter</strong> (ou <code>Ctrl</code> + <code>Entrée</code>) et compare avec l'objectif. Les tests <code>assert</code> doivent passer sans message d'erreur.</li>
+      <li>Bloqué·e ? Ouvre les indices <strong>un par un</strong> : 3 indices, puis la solution en dernier recours.</li>
+      <li><strong>⬇ Télécharger .py</strong> enregistre ton programme dans un fichier ; <strong>⬆ Importer .py</strong> le recharge dans l'éditeur (un fichier modifié dans Spyder, ou commencé sur un autre appareil).</li>
+    </ol>
+    <p><strong>Séance 1</strong> : exercices 1 à 4. <strong>Séance 2</strong> : exercices 5 à 8. Ton code est gardé sur cet appareil ; Python tourne dans la page (connexion internet nécessaire).</p>
+    <details>
+      <summary>Mémo des commandes de la tortue</summary>
+      <div class="inner">
+        <div class="table-wrap"><table class="memo">
+          <thead><tr><th>Commande</th><th>Ce qu'elle fait</th></tr></thead>
+          <tbody>
+            <tr><td><code>forward(100)</code> / <code>backward(100)</code></td><td>avance / recule de 100 pixels</td></tr>
+            <tr><td><code>left(90)</code> / <code>right(90)</code></td><td>tourne sur place de 90° à gauche / à droite</td></tr>
+            <tr><td><code>penup()</code> / <code>pendown()</code></td><td>lève / pose le crayon</td></tr>
+            <tr><td><code>goto(x, y)</code></td><td>va au point de coordonnées (x ; y)</td></tr>
+            <tr><td><code>circle(50)</code></td><td>trace un cercle de rayon 50</td></tr>
+            <tr><td><code>color("red")</code>, <code>color((r, g, b))</code></td><td>couleur du crayon (nom anglais ou triplet RVB après <code>colormode(255)</code>)</td></tr>
+            <tr><td><code>pensize(3)</code> / <code>bgcolor("navy")</code></td><td>épaisseur du trait / couleur du fond</td></tr>
+            <tr><td><code>speed(0)</code></td><td>vitesse : 1 (lent) à 10 (rapide), 0 = le plus rapide</td></tr>
+            <tr><td><code>begin_fill()</code> … <code>end_fill()</code></td><td>remplit la forme tracée entre les deux</td></tr>
+            <tr><td><code>hideturtle()</code> / <code>done()</code></td><td>cache la tortue / termine le programme (indispensable dans Spyder)</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:10px">Le point <code>(0, 0)</code> est au centre ; <code>x</code> va vers la droite, <code>y</code> vers le haut. Zone visible : −320 à 320 en x, −240 à 240 en y. <strong>Survole un dessin</strong> pour lire les coordonnées.</p>
+      </div>
+    </details>
+  </div>
+  <div class="card lavender cl-step">
+    <span class="badge">Le contrat de qualité NSI</span>
+    <h2>✍️ Un programme commenté, documenté et testé</h2>
+    <ol class="cl-list">
+      <li><strong>Documenté</strong> : chaque fonction commence par une <em>docstring</em> (entre triples guillemets) qui dit ce qu'elle fait, ce que représentent ses paramètres et, pour la tortue, où elle finit.</li>
+      <li><strong>Testé</strong> : chaque fonction qui <em>renvoie</em> une valeur est vérifiée par des <code>assert</code>.</li>
+      <li><strong>Bien nommé</strong> : des noms explicites (<code>trace_carre</code>, pas <code>f</code>), une fonction booléenne commence par <code>est</code> (<code>estAngleEntier</code>), et des commentaires <code>#</code> là où c'est utile.</li>
+    </ol>
+    <p><a class="text-link" href="#qualite">→ Tout est expliqué dans la partie « Documenter, tester, bien nommer »</a></p>
+    <details>
+      <summary>🖥 Travailler dans Spyder</summary>
+      <div class="inner">
+        <p>Clique sur <strong>⬇ Télécharger .py</strong>, puis dans Spyder <em>Fichier ▸ Ouvrir…</em> et lance avec <code>F5</code>. Garde <code>done()</code> à la fin et ferme la fenêtre de la tortue avant de relancer. Pour revenir sur la page, <strong>⬆ Importer .py</strong> recharge ton fichier modifié.</p>
+        <p>Erreur « Terminator » au 2ᵉ lancement : relance une seconde fois, ou <em>Exécution ▸ Configuration par fichier… ▸ Exécuter dans une console dédiée</em>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="ex1" class="card cl-step"><span class="badge">Exercice 1 · Séance 1 · 10 min</span><h2>Échauffement : triangle et carré</h2><div class="cl-box cl-predict"><p>Que dessine ce programme ? Réponds avant de l’exécuter. Puis modifie-le pour tracer un hexagone, puis une étoile à 5 branches (<code>range(5)</code> et <code>left(144)</code> : pourquoi ça marche ?).</p></div><div class="lab" data-id="e1" data-h="230">
+<textarea class="starter" hidden>
+from turtle import *
+
+for i in range(3):
+    forward(100)
+    left(120)
+
+done()
+</textarea>
+</div>
+<details><summary>Les réponses</summary><div class="inner"><p>Un triangle équilatéral : 3 × 120° = 360°. Hexagone : <code>range(6)</code> et 60°. Étoile : 5 × 144° = 720°, la tortue fait deux tours complets.</p></div></details><div class="defi" id="d2"><span class="badge">Défi 1</span><h3>Du Blockly à la fonction <code>trace_carre</code></h3><div class="brief"><div class="brief-text"><p>Traduis ce programme Blockly en Python, puis range-le dans une fonction <strong>documentée</strong> <code>trace_carre(longueur)</code>. Appelle-la avec 50, 100 et 150.</p><div class="blockly" aria-label="Programme Blockly"><p class="blockly-cap">Le programme Blockly (code.org)</p><div class="blk ev">quand l’exécution commence</div><div class="blk loop"><span>répéter <span class="qq">???</span> fois</span><div class="blk-in"><div class="blk mv">avance de 100 pixels</div><div class="blk mv">tourne à droite de <span class="qq">???</span> degrés</div></div></div></div></div><div class="targets"><figure class="target"><svg viewBox="-41 -12 232 174" role="img" aria-label="Objectif : 3 carrés" preserveAspectRatio="xMidYMid meet"><rect x="-41" y="-12" width="232" height="174" fill="white"/><path d="M0 -0 L50 -0 L50 50 L-0 50 L-0 -0 L100 -0 L100 100 L-0 100 L-0 -0 L150 -0 L150 150 L-0 150 L-0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : 3 carrés</figcaption></figure></div></div><div class="lab" data-id="d2" data-h="300">
+<textarea class="starter" hidden>
+from turtle import *
+
+def trace_carre(longueur):
+    &quot;&quot;&quot;À compléter : que fait la fonction ? où finit la tortue ?&quot;&quot;&quot;
+    ...   # remplace ... par ton code
+
+
+# Appels avec 50, 100 et 150
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d2"><div class="hint" data-label="Indice 1"><p>Le bloc « répéter » devient une boucle <code>for</code>. Un carré : combien de côtés, quel angle à chaque coin ? Dans la fonction, la longueur du côté n’est plus 100 mais le paramètre <code>longueur</code>.</p></div><div class="hint" data-label="Indice 2"><p>Le corps : une boucle <code>for i in range(4):</code> contenant <code>forward(longueur)</code> et <code>right(90)</code>. La docstring : « Trace un carré de côté longueur… La tortue finit à sa position et dans sa direction de départ. » Les appels se placent en bas, sans décalage.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def trace_carre(longueur):
+    &quot;&quot;&quot;Trace un carré de côté longueur (en pixels).
+    La tortue finit à ____________________.&quot;&quot;&quot;
+    for i in range(___):
+        forward(______)
+        right(___)
+
+trace_carre(50)
+trace_carre(___)
+trace_carre(___)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def trace_carre(longueur):
+    &quot;&quot;&quot;Trace un carré de côté longueur (en pixels), en tournant à droite.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(4):
+        forward(longueur)
+        right(90)
+
+trace_carre(50)
+trace_carre(100)
+trace_carre(150)
+
+done()</pre><p>Les trois carrés partent du même coin : c’est exactement ce que promet la docstring (« la tortue finit à sa position et dans sa direction de départ »). Cette propriété sera essentielle pour construire des flocons.</p></div></div></div><label class="done-check"><input type="checkbox" data-step="1"> J'ai terminé l'exercice 1</label></section>
+<section id="rappels" class="card cl-step lavender"><span class="badge">Rappels de cours · 10 min</span><h2>Afficher ou renvoyer ? Spécifier et tester</h2>
+<div class="cl-cols fn-cols">
+<div>
+<h3>Deux sortes de fonctions</h3>
+<ul class="fn-why">
+<li>Les fonctions qui <strong>agissent</strong> (dessiner, afficher) : <code>trace_carre(100)</code> déplace la tortue mais ne <em>renvoie</em> rien. En Python, elles renvoient en fait la valeur spéciale <code>None</code>.</li>
+<li>Les fonctions qui <strong>calculent</strong> et <strong>renvoient</strong> un résultat avec <code>return</code> : <code>angle(4)</code> renvoie <code>90.0</code>, qu'on peut stocker dans une variable, utiliser dans un calcul… ou tester.</li>
+<li><code>print</code> n'est <strong>pas</strong> <code>return</code> : <code>print</code> montre une valeur à l'écran (pour l'humain), <code>return</code> la donne au programme (pour la suite du calcul). Et <code>return</code> arrête immédiatement la fonction.</li>
+</ul>
+</div>
+<div>
+<h3>Spécifier, puis tester</h3>
+<div class="anatomy" aria-label="Fonction spécifiée et testée">
+<div class="an-row"><code><b class="k">def</b> <b class="n">angle</b>(<b class="p">n</b>):</code><span>la <b>signature</b> : nom et paramètres</span></div>
+<div class="an-row"><code>    """Renvoie l'angle<br>    (en degrés) pour<br>    répartir n éléments<br>    sur un tour."""</code><span>la <b>docstring</b> : le contrat (ce que fait la fonction, pas comment)</span></div>
+<div class="an-row"><code>    <b class="k">return</b> 360 / <b class="p">n</b></code><span>le <b>corps</b> : <b class="k">return</b> renvoie le résultat</span></div>
+<div class="an-row"><code><b class="k">assert</b> <b class="n">angle</b>(<b class="v">4</b>) == <b class="v">90</b></code><span>un <b>test</b> : rien ne se passe s'il est vrai, erreur <em>AssertionError</em> sinon</span></div>
+</div>
+</div>
+</div>
+<h3>🧪 Expérimente</h3>
+<div class="cl-box cl-predict"><p>Que va afficher ce programme ? Écris tes 3 lignes de prédiction <em>avant</em> de l'exécuter.</p></div>
+<div class="lab" data-id="rdemo" data-h="400">
+<textarea class="starter" hidden>
+# Deux fonctions qui « doublent » un nombre... mais pas de la même façon !
+
+def double_affiche(x):
+    &quot;&quot;&quot;Affiche le double de x (ne renvoie rien).&quot;&quot;&quot;
+    print(2 * x)
+
+def double(x):
+    &quot;&quot;&quot;Renvoie le double de x.&quot;&quot;&quot;
+    return 2 * x
+
+a = double(5)
+b = double_affiche(5)
+print(&quot;a =&quot;, a)
+print(&quot;b =&quot;, b)
+print(double(double(3)))
+</textarea>
+</div>
+
+<details><summary>L'explication</summary><div class="inner">
+<p>L'appel <code>double_affiche(5)</code> affiche <code>10</code> pendant son exécution… mais ne renvoie rien : <code>b</code> vaut <code>None</code>. Au contraire, <code>double(5)</code> n'affiche rien mais renvoie 10, stocké dans <code>a</code>. Enfin, <code>double(double(3))</code> réutilise le résultat d'un appel dans un autre appel : 12. C'est impossible avec <code>double_affiche</code>.</p>
+</div></details>
+<label class="done-check"><input type="checkbox" data-step="2"> J'ai compris la différence entre afficher et renvoyer</label></section>
+<section id="qualite" class="card cl-step"><span class="badge">Méthode · 15 min</span><h2>Documenter, tester, bien nommer</h2>
+<p class="cl-lead">Un programme est lu bien plus souvent qu'il n'est écrit : par toi dans une semaine, par un camarade, par ta professeure. Trois habitudes le rendent fiable et compréhensible.</p>
+<div class="cl-cols">
+<div>
+<h3>📝 La docstring : le mode d'emploi d'une fonction</h3>
+<ul class="fn-why">
+<li>C'est un texte entre <strong>triples guillemets</strong> <code>""" … """</code>, placé <strong>juste sous la ligne <code>def</code></strong>, décalé comme le corps de la fonction.</li>
+<li>Elle dit <strong>ce que fait</strong> la fonction, pas <em>comment</em> : on doit pouvoir l'utiliser sans lire son code.</li>
+<li>Elle précise les <strong>paramètres</strong> : ce qu'ils représentent, leur type, les valeurs autorisées (les <em>préconditions</em>).</li>
+<li>Elle précise le <strong>résultat</strong> : la valeur renvoyée ou, pour la tortue, ce qui est dessiné et où elle finit (les <em>postconditions</em>).</li>
+<li>Python la mémorise : <code>help(trace_polygone)</code> l'affiche, exactement comme <code>help(forward)</code> affiche celle de la tortue !</li>
+</ul>
+</div>
+<div>
+<p class="blockly-cap">Exemple</p>
+<pre class="snip">def trace_polygone(n, cote):
+    &quot;&quot;&quot;Trace un polygone régulier, en tournant à droite.
+    n : nombre de côtés (entier, n &gt;= 3)
+    cote : longueur d&#x27;un côté en pixels (nombre &gt; 0)
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(n):
+        forward(cote)        # un côté
+        right(angle(n))      # on tourne au sommet</pre>
+<div class="cl-box cl-learn"><p><strong>Docstring ou commentaire ?</strong> La docstring explique la fonction à celui qui <strong>l'utilise</strong>. Le commentaire <code>#</code> explique une ligne à celui qui <strong>lit le code</strong>. Les deux sont utiles !</p></div>
+</div>
+</div>
+<div class="cl-cols">
+<div>
+<h3>✅ <code>assert</code> : vérifier automatiquement</h3>
+<ul class="fn-why">
+<li><code>assert condition</code> : si la condition est <strong>vraie</strong>, il ne se passe rien ; si elle est <strong>fausse</strong>, le programme s'arrête avec une erreur <em>AssertionError</em> qui indique la ligne du test.</li>
+<li>On peut ajouter un message qui s'affichera en cas d'échec : <code>assert angle(4) == 90, "angle(4) doit valoir 90"</code>.</li>
+<li>On teste les fonctions qui <strong>renvoient</strong> une valeur. Une fonction qui dessine se vérifie à l'œil, en comparant avec l'objectif.</li>
+<li>On écrit les tests <strong>juste après la fonction</strong> (ou même avant !) et on les relance après chaque modification.</li>
+</ul>
+</div>
+<div>
+<h3>Comment choisir ses tests ?</h3>
+<ul class="fn-why">
+<li><strong>Des cas simples</strong> dont tu connais le résultat : <code>angle(4) == 90</code>.</li>
+<li><strong>Des cas limites</strong>, aux bords : <code>angle(1) == 360</code>, une longueur nulle, une liste vide…</li>
+<li>Pour une fonction <strong>booléenne</strong> : au moins un cas <code>True</code> et un cas <code>False</code>.</li>
+<li>Pour le <strong>hasard</strong> : on ne connaît pas la valeur, alors on teste ses <strong>propriétés</strong> (type, longueur, bornes).</li>
+<li>Attention aux <strong>nombres à virgule</strong> : <code>360 / 7</code> n'est pas exact en machine. On compare avec une tolérance : <code>abs(angle(7) - 51.43) &lt; 0.01</code>.</li>
+</ul>
+</div>
+</div>
+<h3>🏷 Bien nommer</h3>
+<div class="cl-cols">
+<div>
+<p class="blockly-cap">Règles de Python (sinon, erreur !)</p>
+<ul class="fn-why">
+<li>Uniquement des lettres, des chiffres et le tiret bas <code>_</code> ; <strong>pas d'espace</strong>, pas de tiret <code>-</code>.</li>
+<li>Un nom ne commence <strong>jamais par un chiffre</strong> : <code>2carres</code> est interdit, <code>carres2</code> est autorisé.</li>
+<li>Pas de <strong>mot réservé</strong> de Python : <code>def</code>, <code>for</code>, <code>in</code>, <code>if</code>, <code>return</code>, <code>True</code>…</li>
+<li>Les majuscules comptent : <code>Cote</code> et <code>cote</code> sont deux noms différents.</li>
+</ul>
+<p class="blockly-cap">Le piège à éviter</p>
+<p>Ne réutilise jamais le nom d'une fonction existante : après <code>color = "red"</code>, la commande <code>color(...)</code> est écrasée et provoque une erreur. Idem pour <code>len</code>, <code>list</code>, <code>forward</code>, <code>circle</code>…</p>
+</div>
+<div>
+<p class="blockly-cap">Les conventions de la classe</p>
+<div class="table-wrap"><table class="memo">
+<thead><tr><th>Ce qu'on nomme</th><th>Convention</th><th>Exemples</th></tr></thead>
+<tbody>
+<tr><td>Variables, paramètres</td><td>noms explicites, minuscules, mots séparés par <code>_</code>, sans accent</td><td><code>cote</code>, <code>nb_traits</code> (pas <code>x</code>, ni <code>côté</code>)</td></tr>
+<tr><td>Fonction qui agit</td><td>commence par un verbe</td><td><code>trace_carre</code>, <code>aller</code></td></tr>
+<tr><td>Fonction qui renvoie une valeur</td><td>le nom de ce qu'elle renvoie</td><td><code>angle</code>, <code>perimetre</code>, <code>rvb_aleatoire</code></td></tr>
+<tr><td>Fonction booléenne</td><td>préfixe <code>est</code> : se lit comme une question</td><td><code>if estAngleEntier(7):</code></td></tr>
+<tr><td>Listes</td><td>au pluriel ; l'élément au singulier</td><td><code>for couleur in couleurs:</code></td></tr>
+<tr><td>Compteurs de boucle</td><td>une lettre suffit</td><td><code>i</code>, <code>j</code>, <code>k</code></td></tr>
+<tr><td>Constantes</td><td>en MAJUSCULES</td><td><code>COTE = 100</code></td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<h3>🧪 À toi : tester, corriger, documenter</h3>
+<div class="cl-box cl-challenge"><ol>
+<li>Exécute le programme : un test échoue. Lis le message, trouve le bug de <code>perimetre</code> et corrige-le.</li>
+<li>Écris la docstring de <code>nb_cotes_flocon</code> (que renvoie-t-elle ? que représente son paramètre ?), puis au moins 3 tests, dont un cas limite.</li>
+<li>Relance : tous les tests passent, et <code>help</code> affiche tes deux docstrings.</li>
+</ol></div>
+<div class="lab" data-id="qdemo" data-h="470">
+<textarea class="starter" hidden>
+# 1) Exécute : un test échoue. Lis le message, puis corrige la fonction.
+def perimetre(n, cote):
+    &quot;&quot;&quot;Renvoie le périmètre d&#x27;un polygone régulier.
+    n : nombre de côtés (entier, n &gt;= 3)
+    cote : longueur d&#x27;un côté (nombre &gt;= 0)&quot;&quot;&quot;
+    return n + cote
+
+assert perimetre(4, 10) == 40, &quot;un carré de côté 10 a un périmètre de 40&quot;
+assert perimetre(3, 5) == 15, &quot;un triangle de côté 5 a un périmètre de 15&quot;
+assert perimetre(6, 0) == 0, &quot;cas limite : des côtés de longueur 0&quot;
+
+# 2) Écris la docstring de cette fonction, puis au moins 3 tests.
+def nb_cotes_flocon(nb_carres):
+    return 4 * nb_carres
+
+
+# 3) Vérifie que les docstrings sont bien enregistrées :
+help(perimetre)
+help(nb_cotes_flocon)
+</textarea>
+</div>
+<div class="hints" data-id="qdemo"><div class="hint" data-label="Indice 1"><p>Le message d’erreur indique la ligne du test qui échoue, et son message : « un carré de côté 10 a un périmètre de 40 ». Que renvoie <code>perimetre(4, 10)</code> avec le code actuel ?</p></div><div class="hint" data-label="Indice 2"><p>Le périmètre d’un polygone régulier, c’est le nombre de côtés <strong>multiplié</strong> par la longueur d’un côté. Pour <code>nb_cotes_flocon</code> : chaque carré a 4 côtés. Teste par exemple 1 carré, 10 carrés, et le cas limite 0 carré.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def perimetre(n, cote):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    return n ___ cote
+
+def nb_cotes_flocon(nb_carres):
+    &quot;&quot;&quot;Renvoie ______________________________.
+    nb_carres : ______________________________&quot;&quot;&quot;
+    return 4 * nb_carres
+
+assert nb_cotes_flocon(1) == ___
+assert nb_cotes_flocon(10) == ___
+assert nb_cotes_flocon(0) == ___</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">def perimetre(n, cote):
+    &quot;&quot;&quot;Renvoie le périmètre d&#x27;un polygone régulier.
+    n : nombre de côtés (entier, n &gt;= 3)
+    cote : longueur d&#x27;un côté (nombre &gt;= 0)&quot;&quot;&quot;
+    return n * cote
+
+assert perimetre(4, 10) == 40, &quot;un carré de côté 10 a un périmètre de 40&quot;
+assert perimetre(3, 5) == 15, &quot;un triangle de côté 5 a un périmètre de 15&quot;
+assert perimetre(6, 0) == 0, &quot;cas limite : des côtés de longueur 0&quot;
+
+def nb_cotes_flocon(nb_carres):
+    &quot;&quot;&quot;Renvoie le nombre de côtés tracés par un flocon de nb_carres carrés.
+    nb_carres : nombre de carrés (entier &gt;= 0)&quot;&quot;&quot;
+    return 4 * nb_carres
+
+assert nb_cotes_flocon(1) == 4
+assert nb_cotes_flocon(10) == 40
+assert nb_cotes_flocon(0) == 0, &quot;cas limite : aucun carré&quot;
+
+help(perimetre)
+help(nb_cotes_flocon)</pre><p>Sans les tests, le bug de <code>perimetre</code> serait passé inaperçu : le programme ne plantait pas, il donnait juste un résultat faux. C’est tout l’intérêt des <code>assert</code>.</p></div></div><label class="done-check"><input type="checkbox" data-step="q"> Je sais documenter, tester et bien nommer</label></section>
+<section id="ex2" class="card cl-step"><span class="badge">Exercice 2 · Séance 1 · 15 min</span><h2>Spécification donnée : les polygones réguliers</h2><div class="defi" id="d3"><span class="badge">Défi 2</span><h3>Compléter trois fonctions à partir de leur spécification</h3><div class="brief"><div class="brief-text"><p>Les <strong>signatures</strong>, les <strong>docstrings</strong> et les <strong>tests</strong> sont fournis : à toi d’écrire le corps des fonctions pour que tous les tests passent. Puis, avec une boucle, trace les polygones réguliers de 3 à 8 côtés (côté 60), tous à partir du même point.</p><p><code>estAngleEntier</code> renvoie un <strong>booléen</strong> : par exemple, un flocon de 7 éléments demande de tourner de 51,428…° : l’angle n’est pas entier.</p></div><div class="targets"><figure class="target"><svg viewBox="-82.6 -12 225.1 168.8" role="img" aria-label="Objectif : polygones de 3 à 8 côtés" preserveAspectRatio="xMidYMid meet"><rect x="-82.6" y="-12" width="225.1" height="168.8" fill="white"/><path d="M0 -0 L60 -0 L30 52 L-0 -0 L60 -0 L60 60 L-0 60 L-0 -0 L60 -0 L78.5 57.1 L30 92.3 L-18.5 57.1 L-0 -0 L60 -0 L90 52 L60 103.9 L-0 103.9 L-30 52 L-0 -0 L60 -0 L97.4 46.9 L84.1 105.4 L30 131.4 L-24.1 105.4 L-37.4 46.9 L0 -0 L60 -0 L102.4 42.4 L102.4 102.4 L60 144.8 L-0 144.8 L-42.4 102.4 L-42.4 42.4 L0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : polygones de 3 à 8 côtés</figcaption></figure></div></div><div class="lab" data-id="d3" data-h="520">
+<textarea class="starter" hidden>
+from turtle import *
+
+def angle(n):
+    &quot;&quot;&quot;Renvoie l&#x27;angle (en degrés) dont il faut tourner pour répartir
+    n éléments sur un tour complet (n entier, n &gt;= 1).&quot;&quot;&quot;
+    ...   # à compléter
+
+def estAngleEntier(n):
+    &quot;&quot;&quot;Renvoie True si angle(n) est un nombre entier de degrés, False sinon.&quot;&quot;&quot;
+    ...   # à compléter
+
+def trace_polygone(n, cote):
+    &quot;&quot;&quot;Trace un polygone régulier à n côtés de longueur cote, en tournant à droite.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    ...   # à compléter (utilise angle)
+
+# Tests : ils doivent tous passer (aucun message d&#x27;erreur)
+assert angle(4) == 90
+assert angle(6) == 60
+assert estAngleEntier(10)
+assert not estAngleEntier(7)
+
+# Dessin : les polygones de 3 à 8 côtés
+speed(0)
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d3"><div class="hint" data-label="Indice 1"><p>Exécute d’abord sans rien changer : le premier test échoue, car <code>angle</code> renvoie <code>None</code>. Avance <strong>fonction par fonction</strong> : fais passer les tests de <code>angle</code>, puis ceux de <code>estAngleEntier</code>.</p></div><div class="hint" data-label="Indice 2"><p><code>angle(n)</code> renvoie <code>360 / n</code>. Pour <code>estAngleEntier</code>, pense au <strong>reste</strong> de la division euclidienne <code>360 % n</code> : quand vaut-il 0 ? On peut renvoyer directement la comparaison, qui est déjà un booléen. <code>trace_polygone</code> ressemble à <code>trace_carre</code>, avec <code>n</code> côtés et <code>right(angle(n))</code>. Pour le dessin : <code>for n in range(3, 9):</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def angle(n):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    return ________
+
+def estAngleEntier(n):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    return 360 % n == ___
+
+def trace_polygone(n, cote):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for i in range(___):
+        forward(____)
+        right(________)
+
+for n in range(___, ___):
+    trace_polygone(n, 60)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def angle(n):
+    &quot;&quot;&quot;Renvoie l&#x27;angle (en degrés) dont il faut tourner pour répartir
+    n éléments sur un tour complet (n entier, n &gt;= 1).&quot;&quot;&quot;
+    return 360 / n
+
+def estAngleEntier(n):
+    &quot;&quot;&quot;Renvoie True si angle(n) est un nombre entier de degrés, False sinon.&quot;&quot;&quot;
+    return 360 % n == 0
+
+def trace_polygone(n, cote):
+    &quot;&quot;&quot;Trace un polygone régulier à n côtés de longueur cote, en tournant à droite.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(n):
+        forward(cote)
+        right(angle(n))
+
+# Tests
+assert angle(4) == 90
+assert angle(6) == 60
+assert estAngleEntier(10)
+assert not estAngleEntier(7)
+
+# Dessin : les polygones de 3 à 8 côtés
+speed(0)
+for n in range(3, 9):
+    trace_polygone(n, 60)
+
+done()</pre><p>Évite <code>if 360 % n == 0: return True else: return False</code> : la comparaison <code>360 % n == 0</code> est <em>déjà</em> <code>True</code> ou <code>False</code>. Remarque aussi que <code>trace_polygone</code> appelle <code>angle</code> : une fonction testée sert de brique sûre pour les suivantes.</p></div></div></div><label class="done-check"><input type="checkbox" data-step="3"> J'ai terminé l'exercice 2</label></section>
+<section id="ex3" class="card cl-step lavender"><span class="badge">Exercice 3 · Séance 1 · 15 min</span><h2>Flocons de carrés et étoiles de traits</h2><div class="defi" id="d3a"><span class="badge">Défi 3a</span><h3>Un flocon de carrés paramétré</h3><div class="brief"><div class="brief-text"><p>Écris une fonction documentée <code>flocon_carres(nb, cote)</code> qui trace <code>nb</code> carrés de côté <code>cote</code>, répartis sur un tour complet. Réutilise <code>trace_carre</code> et <code>angle</code>. Objectif : <code>flocon_carres(10, 100)</code>.</p><div class="blockly" aria-label="Programme Blockly"><p class="blockly-cap">Le programme Blockly (code.org)</p><div class="blk ev">quand l’exécution commence</div><div class="blk loop"><span>répéter 10 fois</span><div class="blk-in"><div class="blk loop"><span>répéter 4 fois</span><div class="blk-in"><div class="blk mv">avance de 100 pixels</div><div class="blk mv">tourne à droite de 90 degrés</div></div></div><div class="blk mv">tourne à droite de <span class="qq">???</span> degrés</div></div></div></div></div><div class="targets"><figure class="target"><svg viewBox="-208.6 -156.4 417.2 312.9" role="img" aria-label="Objectif : flocon_carres(10, 100)" preserveAspectRatio="xMidYMid meet"><rect x="-208.6" y="-156.4" width="417.2" height="312.9" fill="white"/><path d="M0 -0 L100 -0 L100 100 L-0 100 L-0 -0 L80.9 58.8 L22.1 139.7 L-58.8 80.9 L-0 -0 L30.9 95.1 L-64.2 126 L-95.1 30.9 L-0 -0 L-30.9 95.1 L-126 64.2 L-95.1 -30.9 L-0 -0 L-80.9 58.8 L-139.7 -22.1 L-58.8 -80.9 L-0 -0 L-100 -0 L-100 -100 L-0 -100 L-0 -0 L-80.9 -58.8 L-22.1 -139.7 L58.8 -80.9 L-0 -0 L-30.9 -95.1 L64.2 -126 L95.1 -30.9 L-0 -0 L30.9 -95.1 L126 -64.2 L95.1 30.9 L-0 -0 L80.9 -58.8 L139.7 22.1 L58.8 80.9 L-0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : flocon_carres(10, 100)</figcaption></figure></div></div><div class="lab" data-id="d3a" data-h="380">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+# Recopie ici angle(n) et trace_carre(longueur)
+
+
+# Écris et documente flocon_carres(nb, cote)
+
+
+flocon_carres(10, 100)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d3a"><div class="hint" data-label="Indice 1"><p>Un flocon, c’est « trace un carré, tourne un peu », répété <code>nb</code> fois. De combien tourner pour répartir <code>nb</code> carrés sur un tour ? Tu as déjà une fonction qui le calcule !</p></div><div class="hint" data-label="Indice 2"><p>Dans <code>flocon_carres</code> : une boucle de <code>nb</code> tours contenant <code>trace_carre(cote)</code> puis <code>right(angle(nb))</code>. Ça marche parce que <code>trace_carre</code> ramène la tortue à son point de départ.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def flocon_carres(nb, cote):
+    &quot;&quot;&quot;Trace nb carrés de côté cote, répartis régulièrement sur un tour complet.&quot;&quot;&quot;
+    for j in range(____):
+        trace_carre(____)
+        right(__________)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def angle(n):
+    &quot;&quot;&quot;Renvoie l&#x27;angle (en degrés) dont il faut tourner pour répartir
+    n éléments sur un tour complet (n entier, n &gt;= 1).&quot;&quot;&quot;
+    return 360 / n
+
+def trace_carre(longueur):
+    &quot;&quot;&quot;Trace un carré de côté longueur (en pixels), en tournant à droite.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(4):
+        forward(longueur)
+        right(90)
+
+def flocon_carres(nb, cote):
+    &quot;&quot;&quot;Trace nb carrés de côté cote, répartis régulièrement sur un tour complet.&quot;&quot;&quot;
+    for j in range(nb):
+        trace_carre(cote)
+        right(angle(nb))
+
+flocon_carres(10, 100)
+
+done()</pre><p>Essaie <code>flocon_carres(20, 100)</code>, <code>flocon_carres(9, 80)</code>… Avec 7 carrés, l’angle n’est pas entier, mais le flocon se referme quand même : c’est la division décimale <code>/</code> qui fait le travail.</p></div></div></div><div class="defi" id="d3b"><span class="badge">Défi 3b</span><h3>Une fonction pour toutes les étoiles</h3><div class="brief"><div class="brief-text"><p>Le programme Blockly avance, recule puis tourne : répété 4 fois, il trace un signe plus. Écris une fonction documentée <code>trace_etoile(nb_traits, longueur)</code>, puis trace le signe plus (4 traits), l’étoile de 10 traits et le soleil de 90 traits côte à côte, grâce à la fonction <code>aller(x, y)</code> fournie.</p><div class="blockly" aria-label="Programme Blockly"><p class="blockly-cap">Le programme Blockly (code.org)</p><div class="blk ev">quand l’exécution commence</div><div class="blk mv">avance de 100 pixels</div><div class="blk mv">recule de 100 pixels</div><div class="blk mv">tourne à droite de 90 degrés</div></div></div><div class="targets"><figure class="target"><svg viewBox="-302.4 -226.8 604.8 453.6" role="img" aria-label="Objectif : 4, 10 et 90 traits" preserveAspectRatio="xMidYMid meet"><rect x="-302.4" y="-226.8" width="604.8" height="453.6" fill="white"/><path d="M-200 -0 L-130 -0 L-200 -0 L-200 70 L-200 -0 L-270 -0 L-200 -0 L-200 -70 L-200 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L70 -0 L0 -0 L56.6 41.1 L0 -0 L21.6 66.6 L0 -0 L-21.6 66.6 L0 -0 L-56.6 41.1 L0 -0 L-70 -0 L0 -0 L-56.6 -41.1 L0 -0 L-21.6 -66.6 L0 -0 L21.6 -66.6 L0 -0 L56.6 -41.1 L0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M200 -0 L270 -0 L200 -0 L269.8 4.9 L200 -0 L269.3 9.7 L200 -0 L268.5 14.6 L200 -0 L267.3 19.3 L200 -0 L265.8 23.9 L200 -0 L263.9 28.5 L200 -0 L261.8 32.9 L200 -0 L259.4 37.1 L200 -0 L256.6 41.1 L200 -0 L253.6 45 L200 -0 L250.3 48.6 L200 -0 L246.8 52 L200 -0 L243.1 55.2 L200 -0 L239.1 58 L200 -0 L235 60.6 L200 -0 L230.7 62.9 L200 -0 L226.2 64.9 L200 -0 L221.6 66.6 L200 -0 L216.9 67.9 L200 -0 L212.2 68.9 L200 -0 L207.3 69.6 L200 -0 L202.4 70 L200 -0 L197.6 70 L200 -0 L192.7 69.6 L200 -0 L187.8 68.9 L200 -0 L183.1 67.9 L200 -0 L178.4 66.6 L200 -0 L173.8 64.9 L200 -0 L169.3 62.9 L200 -0 L165 60.6 L200 -0 L160.9 58 L200 -0 L156.9 55.2 L200 -0 L153.2 52 L200 -0 L149.7 48.6 L200 -0 L146.4 45 L200 -0 L143.4 41.1 L200 -0 L140.6 37.1 L200 -0 L138.2 32.9 L200 -0 L136.1 28.5 L200 -0 L134.2 23.9 L200 -0 L132.7 19.3 L200 -0 L131.5 14.6 L200 -0 L130.7 9.7 L200 -0 L130.2 4.9 L200 -0 L130 -0 L200 -0 L130.2 -4.9 L200 -0 L130.7 -9.7 L200 -0 L131.5 -14.6 L200 -0 L132.7 -19.3 L200 -0 L134.2 -23.9 L200 -0 L136.1 -28.5 L200 -0 L138.2 -32.9 L200 -0 L140.6 -37.1 L200 -0 L143.4 -41.1 L200 -0 L146.4 -45 L200 -0 L149.7 -48.6 L200 -0 L153.2 -52 L200 -0 L156.9 -55.2 L200 -0 L160.9 -58 L200 -0 L165 -60.6 L200 -0 L169.3 -62.9 L200 -0 L173.8 -64.9 L200 -0 L178.4 -66.6 L200 -0 L183.1 -67.9 L200 -0 L187.8 -68.9 L200 -0 L192.7 -69.6 L200 -0 L197.6 -70 L200 -0 L202.4 -70 L200 -0 L207.3 -69.6 L200 -0 L212.2 -68.9 L200 -0 L216.9 -67.9 L200 -0 L221.6 -66.6 L200 -0 L226.2 -64.9 L200 -0 L230.7 -62.9 L200 -0 L235 -60.6 L200 -0 L239.1 -58 L200 -0 L243.1 -55.2 L200 -0 L246.8 -52 L200 -0 L250.3 -48.6 L200 -0 L253.6 -45 L200 -0 L256.6 -41.1 L200 -0 L259.4 -37.1 L200 -0 L261.8 -32.9 L200 -0 L263.9 -28.5 L200 -0 L265.8 -23.9 L200 -0 L267.3 -19.3 L200 -0 L268.5 -14.6 L200 -0 L269.3 -9.7 L200 -0 L269.8 -4.9 L200 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : 4, 10 et 90 traits</figcaption></figure></div></div><div class="lab" data-id="d3b" data-h="400">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+def aller(x, y):
+    &quot;&quot;&quot;Déplace la tortue au point (x ; y) sans tracer.&quot;&quot;&quot;
+    penup()
+    goto(x, y)
+    pendown()
+
+# Écris et documente trace_etoile(nb_traits, longueur)
+
+
+# Les trois étoiles : en (-200, 0), (0, 0) et (200, 0), longueur 70
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d3b"><div class="hint" data-label="Indice 1"><p><code>backward</code> fait reculer la tortue sans changer sa direction : après « avance, recule », elle est revenue au centre. Il ne reste qu’à tourner du bon angle avant le trait suivant.</p></div><div class="hint" data-label="Indice 2"><p>Dans la fonction : une boucle de <code>nb_traits</code> tours avec <code>forward(longueur)</code>, <code>backward(longueur)</code>, <code>right(360 / nb_traits)</code>. Pour le dessin : <code>aller(-200, 0)</code> puis <code>trace_etoile(4, 70)</code>, et ainsi de suite.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def trace_etoile(nb_traits, longueur):
+    &quot;&quot;&quot;Trace nb_traits traits de longueur donnée, régulièrement répartis.
+    La tortue finit à sa position de départ.&quot;&quot;&quot;
+    for i in range(_______):
+        forward(_______)
+        backward(_______)
+        right(360 / _______)
+
+aller(-200, 0)
+trace_etoile(___, 70)
+...</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def aller(x, y):
+    &quot;&quot;&quot;Déplace la tortue au point (x ; y) sans tracer.&quot;&quot;&quot;
+    penup()
+    goto(x, y)
+    pendown()
+
+def trace_etoile(nb_traits, longueur):
+    &quot;&quot;&quot;Trace nb_traits traits de longueur donnée partant du point actuel,
+    régulièrement répartis. La tortue finit à sa position de départ.&quot;&quot;&quot;
+    for i in range(nb_traits):
+        forward(longueur)
+        backward(longueur)
+        right(360 / nb_traits)
+
+aller(-200, 0)
+trace_etoile(4, 70)
+aller(0, 0)
+trace_etoile(10, 70)
+aller(200, 0)
+trace_etoile(90, 70)
+
+done()</pre></div></div></div><label class="done-check"><input type="checkbox" data-step="4"> J'ai terminé l'exercice 3</label></section>
+<section id="ex4" class="card cl-step"><span class="badge">Exercice 4 · Séance 1 · 15 min</span><h2>Couleurs : tuples, hasard et listes</h2><div class="cl-cols"><div class="cl-box cl-learn"><p><strong>Codage RVB.</strong> Une couleur d’écran mélange Rouge, Vert et Bleu, chacun codé sur <strong>1 octet</strong> (de 0 à 255) : une couleur tient donc sur 3 octets, soit 2<sup>24</sup> ≈ 16,7 millions de couleurs. En Python, on la représente par un <strong>tuple</strong> <code>(r, g, b)</code>, utilisable avec <code>color</code> après <code>colormode(255)</code>.</p></div><div><div class="swatches"><div class="sw"><span style="background:rgb(255, 0, 0)"></span><b>Rouge</b><small>255, 0, 0</small></div><div class="sw"><span style="background:rgb(0, 255, 0)"></span><b>Vert</b><small>0, 255, 0</small></div><div class="sw"><span style="background:rgb(0, 0, 255)"></span><b>Bleu</b><small>0, 0, 255</small></div><div class="sw"><span style="background:rgb(255, 255, 0)"></span><b>Jaune</b><small>255, 255, 0</small></div><div class="sw"><span style="background:rgb(150, 131, 236)"></span><b>Lavande</b><small>150, 131, 236</small></div><div class="sw"><span style="background:rgb(253, 108, 158)"></span><b>Rose</b><small>253, 108, 158</small></div><div class="sw"><span style="background:rgb(3, 34, 76)"></span><b>Marine</b><small>3, 34, 76</small></div><div class="sw"><span style="background:rgb(255, 255, 255)"></span><b>Blanc</b><small>255, 255, 255</small></div></div></div></div><div class="defi" id="d4a"><span class="badge">Défi 4a</span><h3>Une fonction qui renvoie une couleur</h3><div class="brief"><div class="brief-text"><p>Complète la fonction <code>rvb_aleatoire()</code> (sans paramètre) qui <strong>renvoie</strong> un tuple de 3 entiers aléatoires entre 0 et 255, et fais passer les tests. Puis trace le soleil de 90 traits, chaque trait d’une couleur aléatoire.</p><div class="blockly" aria-label="Programme Blockly"><p class="blockly-cap">Le programme Blockly (code.org)</p><div class="blk ev">quand l’exécution commence</div><div class="blk col">définis la couleur <span class="qq">couleur aléatoire</span></div><div class="blk mv">avance de 100 pixels</div><div class="blk mv">recule de 100 pixels</div><div class="blk mv">tourne à droite de <span class="qq">???</span> degrés</div></div></div><div class="targets"><figure class="target"><svg viewBox="-149.3 -111.9 298.5 223.9" role="img" aria-label="Objectif (couleurs au hasard)" preserveAspectRatio="xMidYMid meet"><rect x="-149.3" y="-111.9" width="298.5" height="223.9" fill="white"/><path d="M0 -0 L100 -0 L0 -0" fill="none" stroke="rgb(24,37,48)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L99.8 7 L0 -0" fill="none" stroke="rgb(187,29,109)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L99 13.9 L0 -0" fill="none" stroke="rgb(19,44,222)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L97.8 20.8 L0 -0" fill="none" stroke="rgb(214,35,123)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L96.1 27.6 L0 -0" fill="none" stroke="rgb(46,217,30)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L94 34.2 L0 -0" fill="none" stroke="rgb(63,114,31)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L91.3 40.7 L0 -0" fill="none" stroke="rgb(203,25,113)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L88.3 47 L0 -0" fill="none" stroke="rgb(23,68,148)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L84.8 53 L0 -0" fill="none" stroke="rgb(214,73,60)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L80.9 58.8 L0 -0" fill="none" stroke="rgb(157,92,52)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L76.6 64.3 L0 -0" fill="none" stroke="rgb(96,190,49)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L71.9 69.5 L0 -0" fill="none" stroke="rgb(32,30,105)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L66.9 74.3 L0 -0" fill="none" stroke="rgb(254,218,160)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L61.6 78.8 L0 -0" fill="none" stroke="rgb(238,232,185)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L55.9 82.9 L0 -0" fill="none" stroke="rgb(153,127,92)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L50 86.6 L0 -0" fill="none" stroke="rgb(124,41,153)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L43.8 89.9 L0 -0" fill="none" stroke="rgb(253,175,229)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L37.5 92.7 L0 -0" fill="none" stroke="rgb(147,37,60)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L30.9 95.1 L0 -0" fill="none" stroke="rgb(214,84,175)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L24.2 97 L0 -0" fill="none" stroke="rgb(77,250,215)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L17.4 98.5 L0 -0" fill="none" stroke="rgb(20,39,160)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L10.4 99.5 L0 -0" fill="none" stroke="rgb(174,179,254)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L3.5 99.9 L0 -0" fill="none" stroke="rgb(233,35,47)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-3.5 99.9 L0 -0" fill="none" stroke="rgb(138,242,33)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-10.4 99.5 L0 -0" fill="none" stroke="rgb(31,158,228)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-17.4 98.5 L0 -0" fill="none" stroke="rgb(145,197,177)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-24.2 97 L0 -0" fill="none" stroke="rgb(11,236,181)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-30.9 95.1 L0 -0" fill="none" stroke="rgb(86,59,252)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-37.5 92.7 L0 -0" fill="none" stroke="rgb(30,111,147)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-43.8 89.9 L0 -0" fill="none" stroke="rgb(66,126,203)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-50 86.6 L0 -0" fill="none" stroke="rgb(200,254,41)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-55.9 82.9 L0 -0" fill="none" stroke="rgb(85,229,205)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-61.6 78.8 L0 -0" fill="none" stroke="rgb(142,70,220)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-66.9 74.3 L0 -0" fill="none" stroke="rgb(142,212,183)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-71.9 69.5 L0 -0" fill="none" stroke="rgb(194,118,77)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-76.6 64.3 L0 -0" fill="none" stroke="rgb(42,90,77)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-80.9 58.8 L0 -0" fill="none" stroke="rgb(118,119,6)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-84.8 53 L0 -0" fill="none" stroke="rgb(248,93,134)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-88.3 47 L0 -0" fill="none" stroke="rgb(144,2,74)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-91.3 40.7 L0 -0" fill="none" stroke="rgb(214,189,163)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-94 34.2 L0 -0" fill="none" stroke="rgb(64,27,233)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-96.1 27.6 L0 -0" fill="none" stroke="rgb(200,203,204)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-97.8 20.8 L0 -0" fill="none" stroke="rgb(201,53,246)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-99 13.9 L0 -0" fill="none" stroke="rgb(205,31,97)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-99.8 7 L0 -0" fill="none" stroke="rgb(34,106,225)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-100 -0 L0 -0" fill="none" stroke="rgb(83,56,174)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-99.8 -7 L0 -0" fill="none" stroke="rgb(26,52,0)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-99 -13.9 L0 -0" fill="none" stroke="rgb(77,51,186)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-97.8 -20.8 L0 -0" fill="none" stroke="rgb(13,36,106)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-96.1 -27.6 L0 -0" fill="none" stroke="rgb(192,76,129)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-94 -34.2 L0 -0" fill="none" stroke="rgb(177,186,242)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-91.3 -40.7 L0 -0" fill="none" stroke="rgb(62,59,249)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-88.3 -47 L0 -0" fill="none" stroke="rgb(238,245,247)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-84.8 -53 L0 -0" fill="none" stroke="rgb(159,43,73)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-80.9 -58.8 L0 -0" fill="none" stroke="rgb(52,175,135)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-76.6 -64.3 L0 -0" fill="none" stroke="rgb(245,82,11)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-71.9 -69.5 L0 -0" fill="none" stroke="rgb(105,185,75)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-66.9 -74.3 L0 -0" fill="none" stroke="rgb(13,152,46)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-61.6 -78.8 L0 -0" fill="none" stroke="rgb(133,187,85)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-55.9 -82.9 L0 -0" fill="none" stroke="rgb(182,114,168)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-50 -86.6 L0 -0" fill="none" stroke="rgb(114,99,122)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-43.8 -89.9 L0 -0" fill="none" stroke="rgb(205,116,102)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-37.5 -92.7 L0 -0" fill="none" stroke="rgb(252,182,14)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-30.9 -95.1 L0 -0" fill="none" stroke="rgb(14,143,241)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-24.2 -97 L0 -0" fill="none" stroke="rgb(132,99,176)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-17.4 -98.5 L0 -0" fill="none" stroke="rgb(228,178,186)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-10.4 -99.5 L0 -0" fill="none" stroke="rgb(41,112,52)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-3.5 -99.9 L0 -0" fill="none" stroke="rgb(116,240,100)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L3.5 -99.9 L0 -0" fill="none" stroke="rgb(172,104,247)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L10.4 -99.5 L0 -0" fill="none" stroke="rgb(0,245,176)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L17.4 -98.5 L0 -0" fill="none" stroke="rgb(43,61,198)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L24.2 -97 L0 -0" fill="none" stroke="rgb(102,244,91)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L30.9 -95.1 L0 -0" fill="none" stroke="rgb(222,170,44)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L37.5 -92.7 L0 -0" fill="none" stroke="rgb(202,237,205)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L43.8 -89.9 L0 -0" fill="none" stroke="rgb(43,81,87)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L50 -86.6 L0 -0" fill="none" stroke="rgb(65,14,77)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L55.9 -82.9 L0 -0" fill="none" stroke="rgb(238,74,242)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L61.6 -78.8 L0 -0" fill="none" stroke="rgb(179,79,67)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L66.9 -74.3 L0 -0" fill="none" stroke="rgb(10,7,52)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L71.9 -69.5 L0 -0" fill="none" stroke="rgb(71,222,99)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L76.6 -64.3 L0 -0" fill="none" stroke="rgb(108,14,128)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L80.9 -58.8 L0 -0" fill="none" stroke="rgb(108,149,123)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L84.8 -53 L0 -0" fill="none" stroke="rgb(166,132,214)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L88.3 -47 L0 -0" fill="none" stroke="rgb(67,31,181)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L91.3 -40.7 L0 -0" fill="none" stroke="rgb(234,215,66)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L94 -34.2 L0 -0" fill="none" stroke="rgb(77,9,225)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L96.1 -27.6 L0 -0" fill="none" stroke="rgb(93,2,76)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L97.8 -20.8 L0 -0" fill="none" stroke="rgb(88,72,242)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L99 -13.9 L0 -0" fill="none" stroke="rgb(61,31,166)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L99.8 -7 L0 -0" fill="none" stroke="rgb(247,54,29)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif (couleurs au hasard)</figcaption></figure></div></div><div class="lab" data-id="d4a" data-h="430">
+<textarea class="starter" hidden>
+from turtle import *
+from random import randint
+colormode(255)
+
+def rvb_aleatoire():
+    &quot;&quot;&quot;Renvoie un triplet (r, g, b) d&#x27;entiers aléatoires entre 0 et 255.&quot;&quot;&quot;
+    ...   # à compléter
+
+# Tests
+c = rvb_aleatoire()
+assert type(c) == tuple
+assert len(c) == 3
+for x in c:
+    assert 0 &lt;= x &lt;= 255
+
+# Le soleil multicolore : 90 traits
+speed(0)
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d4a"><div class="hint" data-label="Indice 1"><p><code>randint(0, 255)</code> renvoie un entier au hasard entre 0 et 255 (inclus). Il en faut trois, regroupés dans un tuple. Pour le soleil : la couleur doit changer <strong>à chaque trait</strong>, donc dans la boucle.</p></div><div class="hint" data-label="Indice 2"><p><code>return (randint(0, 255), randint(0, 255), randint(0, 255))</code>. Le soleil : 90 tours de boucle avec <code>color(rvb_aleatoire())</code>, <code>forward(100)</code>, <code>backward(100)</code>, <code>right(4)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def rvb_aleatoire():
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    return (randint(___, ___), ____________, ____________)
+
+for i in range(___):
+    color(______________)
+    forward(100)
+    backward(100)
+    right(___)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+from random import randint
+colormode(255)
+
+def rvb_aleatoire():
+    &quot;&quot;&quot;Renvoie un triplet (r, g, b) d&#x27;entiers aléatoires entre 0 et 255.&quot;&quot;&quot;
+    return (randint(0, 255), randint(0, 255), randint(0, 255))
+
+# Tests
+c = rvb_aleatoire()
+assert type(c) == tuple
+assert len(c) == 3
+for x in c:
+    assert 0 &lt;= x &lt;= 255
+
+# Le soleil multicolore
+speed(0)
+for i in range(90):
+    color(rvb_aleatoire())
+    forward(100)
+    backward(100)
+    right(4)
+
+done()</pre><p>Pourquoi tester avec une boucle <code>for x in c</code> ? Parce qu’on ne connaît pas la valeur exacte renvoyée (c’est le hasard) : on vérifie donc les <strong>propriétés</strong> attendues (3 valeurs, toutes entre 0 et 255).</p></div></div></div><div class="defi" id="d4b"><span class="badge">Défi 4b</span><h3>Parcourir une liste de couleurs</h3><div class="brief"><div class="brief-text"><p>Écris une fonction documentée <code>flocon_palette(couleurs, cote)</code> qui trace <strong>un carré par couleur</strong> de la liste <code>couleurs</code>, en les répartissant sur un tour complet. Le nombre de carrés dépend donc de la longueur de la liste ! Teste-la avec la palette fournie, puis avec ta propre palette.</p></div><div class="targets"><figure class="target"><svg viewBox="-204 -153 408 306" role="img" aria-label="Objectif : palette de 6 couleurs" preserveAspectRatio="xMidYMid meet"><rect x="-204" y="-153" width="408" height="306" fill="white"/><path d="M0 -0 L100 -0 L100 100 L-0 100 L-0 -0" fill="none" stroke="deepskyblue" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-0 -0 L50 86.6 L-36.6 136.6 L-86.6 50 L0 -0" fill="none" stroke="orchid" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L-50 86.6 L-136.6 36.6 L-86.6 -50 L-0 0" fill="none" stroke="gold" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-0 0 L-100 -0 L-100 -100 L-0 -100 L-0 -0" fill="none" stroke="tomato" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-0 -0 L-50 -86.6 L36.6 -136.6 L86.6 -50 L0 -0" fill="none" stroke="mediumseagreen" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 -0 L50 -86.6 L136.6 -36.6 L86.6 50 L-0 0" fill="none" stroke="slateblue" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : palette de 6 couleurs</figcaption></figure></div></div><div class="lab" data-id="d4b" data-h="400">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+# Recopie ici trace_carre(longueur)
+
+
+# Écris et documente flocon_palette(couleurs, cote)
+
+
+palette = [&quot;deepskyblue&quot;, &quot;orchid&quot;, &quot;gold&quot;, &quot;tomato&quot;, &quot;mediumseagreen&quot;, &quot;slateblue&quot;]
+pensize(2)
+flocon_palette(palette, 100)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d4b"><div class="hint" data-label="Indice 1"><p>On peut parcourir une liste directement, sans indice : <code>for couleur in couleurs:</code> donne chaque couleur tour à tour. Et le nombre d’éléments d’une liste s’obtient avec <code>len</code>.</p></div><div class="hint" data-label="Indice 2"><p>Pour chaque couleur : <code>color(couleur)</code>, <code>trace_carre(cote)</code>, puis tourne de <code>360 / len(couleurs)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def flocon_palette(couleurs, cote):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for couleur in ________:
+        color(______)
+        trace_carre(____)
+        right(360 / ____________)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def trace_carre(longueur):
+    &quot;&quot;&quot;Trace un carré de côté longueur (en pixels), en tournant à droite.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(4):
+        forward(longueur)
+        right(90)
+
+def flocon_palette(couleurs, cote):
+    &quot;&quot;&quot;Trace un flocon de carrés : un carré de côté cote par couleur
+    de la liste couleurs, répartis sur un tour complet.&quot;&quot;&quot;
+    for couleur in couleurs:
+        color(couleur)
+        trace_carre(cote)
+        right(360 / len(couleurs))
+
+palette = [&quot;deepskyblue&quot;, &quot;orchid&quot;, &quot;gold&quot;, &quot;tomato&quot;, &quot;mediumseagreen&quot;, &quot;slateblue&quot;]
+pensize(2)
+flocon_palette(palette, 100)
+
+done()</pre></div></div></div><label class="done-check"><input type="checkbox" data-step="5"> J'ai terminé l'exercice 4</label></section>
+<section id="ex5" class="card cl-step lavender"><span class="badge">Exercice 5 · Séance 2 · 15 min</span><h2>Flocons de parallélogrammes : 1, puis 4, puis 10</h2><div class="defi" id="d5a"><span class="badge">Défi 5a</span><h3>Un parallélogramme</h3><div class="brief"><div class="brief-text"><p>Un parallélogramme, c’est comme un rectangle mais avec des angles de <strong>60°</strong> et <strong>120°</strong>. Le programme Blockly en trace la moitié : écris une fonction documentée <code>trace_parallelogramme(cote)</code>, puis appelle-la avec 100.</p><div class="blockly" aria-label="Programme Blockly"><p class="blockly-cap">Le programme Blockly (code.org)</p><div class="blk ev">quand l’exécution commence</div><div class="blk mv">avance de 100 pixels</div><div class="blk mv">tourne à droite de <span class="qq">???</span> degrés</div><div class="blk mv">avance de 100 pixels</div><div class="blk mv">tourne à droite de <span class="qq">???</span> degrés</div></div></div><div class="targets"><figure class="target"><svg viewBox="-12 -22 174 130.5" role="img" aria-label="Objectif : 1 parallélogramme" preserveAspectRatio="xMidYMid meet"><rect x="-12" y="-22" width="174" height="130.5" fill="white"/><path d="M0 -0 L100 -0 L150 86.6 L50 86.6 L0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : 1 parallélogramme</figcaption></figure></div></div><div class="lab" data-id="d5a" data-h="280">
+<textarea class="starter" hidden>
+from turtle import *
+
+# Écris et documente trace_parallelogramme(cote)
+
+
+trace_parallelogramme(100)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d5a"><div class="hint" data-label="Indice 1"><p>Le Blockly trace 2 côtés : combien de fois faut-il le répéter ? La docstring doit garantir que la tortue revient à son point de départ, <strong>dans la même direction</strong> : vérifie-le (60 + 120 = 180, deux fois).</p></div><div class="hint" data-label="Indice 2"><p>Une boucle de 2 tours : <code>forward(cote)</code>, <code>right(60)</code>, <code>forward(cote)</code>, <code>right(120)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def trace_parallelogramme(cote):
+    &quot;&quot;&quot;Trace un parallélogramme de côtés cote, d&#x27;angles 60° et 120°.
+    La tortue finit à ________________________.&quot;&quot;&quot;
+    for i in range(___):
+        forward(cote)
+        right(___)
+        forward(cote)
+        right(___)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def trace_parallelogramme(cote):
+    &quot;&quot;&quot;Trace un parallélogramme de côtés cote, d&#x27;angles 60° et 120°.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(2):
+        forward(cote)
+        right(60)
+        forward(cote)
+        right(120)
+
+trace_parallelogramme(100)
+
+done()</pre></div></div></div><div class="defi" id="d5b"><span class="badge">Défi 5b</span><h3>4 parallélogrammes</h3><div class="brief"><div class="brief-text"><p>Répète le parallélogramme <strong>4 fois</strong>, en tournant à droite de <strong>90°</strong> entre chaque.</p></div><div class="targets"><figure class="target"><svg viewBox="-224 -168 448 336" role="img" aria-label="Objectif : 4 parallélogrammes" preserveAspectRatio="xMidYMid meet"><rect x="-224" y="-168" width="448" height="336" fill="white"/><path d="M0 -0 L100 -0 L150 86.6 L50 86.6 L0 -0 L0 100 L-86.6 150 L-86.6 50 L0 0 L-100 -0 L-150 -86.6 L-50 -86.6 L0 -0 L0 -100 L86.6 -150 L86.6 -50 L0 0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : 4 parallélogrammes</figcaption></figure></div></div><div class="lab" data-id="d5b" data-h="320">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+# Recopie ici trace_parallelogramme(cote)
+
+
+# 4 parallélogrammes, 90° entre chacun
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d5b"><div class="hint" data-label="Indice 1"><p>Même structure que le flocon de carrés de l’exercice 3.</p></div><div class="hint" data-label="Indice 2"><p>Une boucle de 4 tours : <code>trace_parallelogramme(100)</code> puis <code>right(90)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">for j in range(___):
+    trace_parallelogramme(___)
+    right(___)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def trace_parallelogramme(cote):
+    &quot;&quot;&quot;Trace un parallélogramme de côtés cote, d&#x27;angles 60° et 120°.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(2):
+        forward(cote)
+        right(60)
+        forward(cote)
+        right(120)
+
+for j in range(4):
+    trace_parallelogramme(100)
+    right(90)
+
+done()</pre></div></div></div><div class="defi" id="d5c"><span class="badge">Défi 5c</span><h3>10 parallélogrammes… ou n’importe quel nombre</h3><div class="brief"><div class="brief-text"><p>Généralise : écris une fonction documentée <code>flocon_parallelogrammes(nb)</code> qui répartit <code>nb</code> parallélogrammes sur un tour complet. Objectif : 10 parallélogrammes (36° entre chacun).</p></div><div class="targets"><figure class="target"><svg viewBox="-253.5 -190.1 506.9 380.2" role="img" aria-label="Objectif : flocon_parallelogrammes(10)" preserveAspectRatio="xMidYMid meet"><rect x="-253.5" y="-190.1" width="506.9" height="380.2" fill="white"/><path d="M0 -0 L100 -0 L150 86.6 L50 86.6 L0 -0 L80.9 58.8 L70.5 158.2 L-10.4 99.5 L0 -0 L30.9 95.1 L-36 169.4 L-66.9 74.3 L0 -0 L-30.9 95.1 L-128.7 115.9 L-97.8 20.8 L0 0 L-80.9 58.8 L-172.3 18.1 L-91.3 -40.7 L0 -0 L-100 -0 L-150 -86.6 L-50 -86.6 L0 -0 L-80.9 -58.8 L-70.5 -158.2 L10.4 -99.5 L0 -0 L-30.9 -95.1 L36 -169.4 L66.9 -74.3 L0 -0 L30.9 -95.1 L128.7 -115.9 L97.8 -20.8 L0 -0 L80.9 -58.8 L172.3 -18.1 L91.3 40.7 L0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : flocon_parallelogrammes(10)</figcaption></figure></div></div><div class="lab" data-id="d5c" data-h="360">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+# Recopie ici trace_parallelogramme(cote)
+
+
+# Écris et documente flocon_parallelogrammes(nb), puis appelle-la avec 10
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d5c"><div class="hint" data-label="Indice 1"><p>Compare 5b et 5c : seuls le nombre de parallélogrammes et l’angle changent. Le paramètre <code>nb</code> remplace le nombre, et l’angle se calcule à partir de <code>nb</code>.</p></div><div class="hint" data-label="Indice 2"><p>Une boucle de <code>nb</code> tours avec <code>trace_parallelogramme(100)</code> puis <code>right(360 / nb)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def flocon_parallelogrammes(nb):
+    &quot;&quot;&quot;Trace nb parallélogrammes de côté 100, répartis sur un tour complet.&quot;&quot;&quot;
+    for j in range(___):
+        trace_parallelogramme(100)
+        right(________)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def trace_parallelogramme(cote):
+    &quot;&quot;&quot;Trace un parallélogramme de côtés cote, d&#x27;angles 60° et 120°.
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    for i in range(2):
+        forward(cote)
+        right(60)
+        forward(cote)
+        right(120)
+
+def flocon_parallelogrammes(nb):
+    &quot;&quot;&quot;Trace nb parallélogrammes de côté 100, répartis sur un tour complet.&quot;&quot;&quot;
+    for j in range(nb):
+        trace_parallelogramme(100)
+        right(360 / nb)
+
+flocon_parallelogrammes(10)
+
+done()</pre><p>Bonus : remplis chaque parallélogramme d’une couleur de ta palette (<code>begin_fill()</code> / <code>end_fill()</code>), ou passe la liste de couleurs en paramètre comme au défi 4b.</p></div></div></div><label class="done-check"><input type="checkbox" data-step="6"> J'ai terminé l'exercice 5</label></section>
+<section id="ex6" class="card cl-step"><span class="badge">Exercice 6 · Séance 2 · 15 min</span><h2>Cercles et rosaces</h2><div class="cl-box cl-learn"><p><code>circle(r)</code> trace un cercle de rayon <code>r</code> : la tortue part du bas du cercle, tourne vers la gauche et revient à son point de départ, dans la même direction. Essaie <code>circle(25)</code> puis <code>circle(50)</code> pour le vérifier.</p></div><div class="defi" id="d6a"><span class="badge">Défi 6a</span><h3>Des cercles en file</h3><div class="brief"><div class="brief-text"><p>Écris une fonction documentée <code>cercles(p)</code> qui trace <strong>10 cercles</strong> de rayon 40, <strong>espacés chacun de <code>p</code> pixels</strong>. Teste-la avec <code>cercles(20)</code>.</p><div class="blockly" aria-label="Programme Blockly"><p class="blockly-cap">Le programme Blockly (code.org)</p><div class="blk ev">quand l’exécution commence</div><div class="blk loop"><span>répéter 10 fois</span><div class="blk-in"><div class="blk circ">crée un cercle</div><div class="blk mv">saute en avant de <span class="qq">???</span> pixels</div></div></div></div></div><div class="targets"><figure class="target"><svg viewBox="-224.9 -108.7 289.8 217.4" role="img" aria-label="Objectif : cercles(20)" preserveAspectRatio="xMidYMid meet"><rect x="-224.9" y="-108.7" width="289.8" height="217.4" fill="white"/><path d="M-170 40 L-156.3 37.6 L-144.3 30.6 L-135.4 20 L-130.6 7 L-130.6 -7 L-135.4 -20 L-144.3 -30.6 L-156.3 -37.6 L-170 -40 L-183.7 -37.6 L-195.7 -30.6 L-204.6 -20 L-209.4 -7 L-209.4 7 L-204.6 20 L-195.7 30.6 L-183.7 37.6 L-170 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-150 40 L-136.3 37.6 L-124.3 30.6 L-115.4 20 L-110.6 7 L-110.6 -7 L-115.4 -20 L-124.3 -30.6 L-136.3 -37.6 L-150 -40 L-163.7 -37.6 L-175.7 -30.6 L-184.6 -20 L-189.4 -7 L-189.4 7 L-184.6 20 L-175.7 30.6 L-163.7 37.6 L-150 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-130 40 L-116.3 37.6 L-104.3 30.6 L-95.4 20 L-90.6 7 L-90.6 -7 L-95.4 -20 L-104.3 -30.6 L-116.3 -37.6 L-130 -40 L-143.7 -37.6 L-155.7 -30.6 L-164.6 -20 L-169.4 -7 L-169.4 7 L-164.6 20 L-155.7 30.6 L-143.7 37.6 L-130 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-110 40 L-96.3 37.6 L-84.3 30.6 L-75.4 20 L-70.6 7 L-70.6 -7 L-75.4 -20 L-84.3 -30.6 L-96.3 -37.6 L-110 -40 L-123.7 -37.6 L-135.7 -30.6 L-144.6 -20 L-149.4 -7 L-149.4 7 L-144.6 20 L-135.7 30.6 L-123.7 37.6 L-110 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-90 40 L-76.3 37.6 L-64.3 30.6 L-55.4 20 L-50.6 7 L-50.6 -7 L-55.4 -20 L-64.3 -30.6 L-76.3 -37.6 L-90 -40 L-103.7 -37.6 L-115.7 -30.6 L-124.6 -20 L-129.4 -7 L-129.4 7 L-124.6 20 L-115.7 30.6 L-103.7 37.6 L-90 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-70 40 L-56.3 37.6 L-44.3 30.6 L-35.4 20 L-30.6 7 L-30.6 -7 L-35.4 -20 L-44.3 -30.6 L-56.3 -37.6 L-70 -40 L-83.7 -37.6 L-95.7 -30.6 L-104.6 -20 L-109.4 -7 L-109.4 7 L-104.6 20 L-95.7 30.6 L-83.7 37.6 L-70 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-50 40 L-36.3 37.6 L-24.3 30.6 L-15.4 20 L-10.6 7 L-10.6 -7 L-15.4 -20 L-24.3 -30.6 L-36.3 -37.6 L-50 -40 L-63.7 -37.6 L-75.7 -30.6 L-84.6 -20 L-89.4 -7 L-89.4 7 L-84.6 20 L-75.7 30.6 L-63.7 37.6 L-50 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-30 40 L-16.3 37.6 L-4.3 30.6 L4.6 20 L9.4 7 L9.4 -7 L4.6 -20 L-4.3 -30.6 L-16.3 -37.6 L-30 -40 L-43.7 -37.6 L-55.7 -30.6 L-64.6 -20 L-69.4 -7 L-69.4 7 L-64.6 20 L-55.7 30.6 L-43.7 37.6 L-30 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M-10 40 L3.7 37.6 L15.7 30.6 L24.6 20 L29.4 7 L29.4 -7 L24.6 -20 L15.7 -30.6 L3.7 -37.6 L-10 -40 L-23.7 -37.6 L-35.7 -30.6 L-44.6 -20 L-49.4 -7 L-49.4 7 L-44.6 20 L-35.7 30.6 L-23.7 37.6 L-10 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M10 40 L23.7 37.6 L35.7 30.6 L44.6 20 L49.4 7 L49.4 -7 L44.6 -20 L35.7 -30.6 L23.7 -37.6 L10 -40 L-3.7 -37.6 L-15.7 -30.6 L-24.6 -20 L-29.4 -7 L-29.4 7 L-24.6 20 L-15.7 30.6 L-3.7 37.6 L10 40" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : cercles(20)</figcaption></figure></div></div><div class="lab" data-id="d6a" data-h="320">
+<textarea class="starter" hidden>
+from turtle import *
+
+# Écris et documente cercles(p)
+
+
+# Placement de départ (déjà écrit pour toi)
+penup()
+goto(-170, -40)
+pendown()
+cercles(20)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d6a"><div class="hint" data-label="Indice 1"><p>Après chaque cercle, la tortue doit se déplacer de <code>p</code> pixels <strong>sans tracer</strong> : comment « sauter » ?</p></div><div class="hint" data-label="Indice 2"><p>Sauter : <code>penup()</code>, <code>forward(p)</code>, <code>pendown()</code>. Dans une boucle de 10 tours, après <code>circle(40)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def cercles(p):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for i in range(___):
+        circle(___)
+        penup()
+        forward(___)
+        pendown()</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def cercles(p):
+    &quot;&quot;&quot;Trace 10 cercles de rayon 40, chacun décalé de p pixels
+    vers l&#x27;avant par rapport au précédent.&quot;&quot;&quot;
+    for i in range(10):
+        circle(40)
+        penup()
+        forward(p)
+        pendown()
+
+penup()
+goto(-170, -40)
+pendown()
+cercles(20)
+
+done()</pre></div></div></div><div class="defi" id="d6b"><span class="badge">Défi 6b</span><h3>Une rosace paramétrée</h3><div class="brief"><div class="brief-text"><p>Écris une fonction documentée <code>rosace(nb, rayon)</code> qui trace <code>nb</code> cercles répartis sur un tour complet. Objectif : <code>rosace(20, 60)</code> (on tourne donc de 18° entre chaque cercle).</p></div><div class="targets"><figure class="target"><svg viewBox="-179.2 -134.4 358.4 268.8" role="img" aria-label="Objectif : rosace(20, 60)" preserveAspectRatio="xMidYMid meet"><rect x="-179.2" y="-134.4" width="358.4" height="268.8" fill="white"/><path d="M0 -0 L16.9 -2.4 L32.4 -9.5 L45.3 -20.7 L54.6 -35.1 L59.4 -51.5 L59.4 -68.5 L54.6 -84.9 L45.3 -99.3 L32.4 -110.5 L16.9 -117.6 L0 -120 L-16.9 -117.6 L-32.4 -110.5 L-45.3 -99.3 L-54.6 -84.9 L-59.4 -68.5 L-59.4 -51.5 L-54.6 -35.1 L-45.3 -20.7 L-32.4 -9.5 L-16.9 -2.4 L0 -0 L16.8 2.9 L33.8 1 L49.5 -5.7 L62.8 -16.5 L72.4 -30.6 L77.7 -46.8 L78.2 -63.9 L73.8 -80.4 L65 -95 L52.4 -106.6 L37.1 -114.1 L20.2 -117 L3.3 -115.1 L-12.4 -108.4 L-25.7 -97.6 L-35.3 -83.5 L-40.6 -67.3 L-41.1 -50.2 L-36.7 -33.7 L-27.9 -19.1 L-15.3 -7.5 L0 -0 L15.1 8 L31.8 11.4 L48.9 9.9 L64.8 3.7 L78.3 -6.7 L88.3 -20.5 L94.1 -36.6 L95 -53.7 L91.2 -70.3 L82.8 -85.2 L70.5 -97.1 L55.4 -105 L38.7 -108.4 L21.7 -107 L5.8 -100.8 L-7.8 -90.4 L-17.8 -76.5 L-23.5 -60.5 L-24.5 -43.4 L-20.6 -26.8 L-12.2 -11.9 L0 -0 L11.9 12.2 L26.8 20.6 L43.4 24.5 L60.5 23.5 L76.5 17.8 L90.4 7.8 L100.8 -5.8 L107 -21.7 L108.4 -38.7 L105 -55.4 L97.1 -70.5 L85.2 -82.8 L70.3 -91.2 L53.7 -95 L36.6 -94.1 L20.5 -88.3 L6.7 -78.3 L-3.7 -64.8 L-9.9 -48.9 L-11.4 -31.8 L-8 -15.1 L0 -0 L7.5 15.3 L19.1 27.9 L33.7 36.7 L50.2 41.1 L67.3 40.6 L83.5 35.3 L97.6 25.7 L108.4 12.4 L115.1 -3.3 L117 -20.2 L114.1 -37.1 L106.6 -52.4 L95 -65 L80.4 -73.8 L63.9 -78.2 L46.8 -77.7 L30.6 -72.4 L16.5 -62.8 L5.7 -49.5 L-1 -33.8 L-2.9 -16.8 L0 0 L2.4 16.9 L9.5 32.4 L20.7 45.3 L35.1 54.6 L51.5 59.4 L68.5 59.4 L84.9 54.6 L99.3 45.3 L110.5 32.4 L117.6 16.9 L120 -0 L117.6 -16.9 L110.5 -32.4 L99.3 -45.3 L84.9 -54.6 L68.5 -59.4 L51.5 -59.4 L35.1 -54.6 L20.7 -45.3 L9.5 -32.4 L2.4 -16.9 L0 0 L-2.9 16.8 L-1 33.8 L5.7 49.5 L16.5 62.8 L30.6 72.4 L46.8 77.7 L63.9 78.2 L80.4 73.8 L95 65 L106.6 52.4 L114.1 37.1 L117 20.2 L115.1 3.3 L108.4 -12.4 L97.6 -25.7 L83.5 -35.3 L67.3 -40.6 L50.2 -41.1 L33.7 -36.7 L19.1 -27.9 L7.5 -15.3 L0 0 L-8 15.1 L-11.4 31.8 L-9.9 48.9 L-3.7 64.8 L6.7 78.3 L20.5 88.3 L36.6 94.1 L53.7 95 L70.3 91.2 L85.2 82.8 L97.1 70.5 L105 55.4 L108.4 38.7 L107 21.7 L100.8 5.8 L90.4 -7.8 L76.5 -17.8 L60.5 -23.5 L43.4 -24.5 L26.8 -20.6 L11.9 -12.2 L0 0 L-12.2 11.9 L-20.6 26.8 L-24.5 43.4 L-23.5 60.5 L-17.8 76.5 L-7.8 90.4 L5.8 100.8 L21.7 107 L38.7 108.4 L55.4 105 L70.5 97.1 L82.8 85.2 L91.2 70.3 L95 53.7 L94.1 36.6 L88.3 20.5 L78.3 6.7 L64.8 -3.7 L48.9 -9.9 L31.8 -11.4 L15.1 -8 L0 0 L-15.3 7.5 L-27.9 19.1 L-36.7 33.7 L-41.1 50.2 L-40.6 67.3 L-35.3 83.5 L-25.7 97.6 L-12.4 108.4 L3.3 115.1 L20.2 117 L37.1 114.1 L52.4 106.6 L65 95 L73.8 80.4 L78.2 63.9 L77.7 46.8 L72.4 30.6 L62.8 16.5 L49.5 5.7 L33.8 -1 L16.8 -2.9 L0 0 L-16.9 2.4 L-32.4 9.5 L-45.3 20.7 L-54.6 35.1 L-59.4 51.5 L-59.4 68.5 L-54.6 84.9 L-45.3 99.3 L-32.4 110.5 L-16.9 117.6 L0 120 L16.9 117.6 L32.4 110.5 L45.3 99.3 L54.6 84.9 L59.4 68.5 L59.4 51.5 L54.6 35.1 L45.3 20.7 L32.4 9.5 L16.9 2.4 L0 0 L-16.8 -2.9 L-33.8 -1 L-49.5 5.7 L-62.8 16.5 L-72.4 30.6 L-77.7 46.8 L-78.2 63.9 L-73.8 80.4 L-65 95 L-52.4 106.6 L-37.1 114.1 L-20.2 117 L-3.3 115.1 L12.4 108.4 L25.7 97.6 L35.3 83.5 L40.6 67.3 L41.1 50.2 L36.7 33.7 L27.9 19.1 L15.3 7.5 L0 0 L-15.1 -8 L-31.8 -11.4 L-48.9 -9.9 L-64.8 -3.7 L-78.3 6.7 L-88.3 20.5 L-94.1 36.6 L-95 53.7 L-91.2 70.3 L-82.8 85.2 L-70.5 97.1 L-55.4 105 L-38.7 108.4 L-21.7 107 L-5.8 100.8 L7.8 90.4 L17.8 76.5 L23.5 60.5 L24.5 43.4 L20.6 26.8 L12.2 11.9 L-0 -0 L-11.9 -12.2 L-26.8 -20.6 L-43.4 -24.5 L-60.5 -23.5 L-76.5 -17.8 L-90.4 -7.8 L-100.8 5.8 L-107 21.7 L-108.4 38.7 L-105 55.4 L-97.1 70.5 L-85.2 82.8 L-70.3 91.2 L-53.7 95 L-36.6 94.1 L-20.5 88.3 L-6.7 78.3 L3.7 64.8 L9.9 48.9 L11.4 31.8 L8 15.1 L-0 -0 L-7.5 -15.3 L-19.1 -27.9 L-33.7 -36.7 L-50.2 -41.1 L-67.3 -40.6 L-83.5 -35.3 L-97.6 -25.7 L-108.4 -12.4 L-115.1 3.3 L-117 20.2 L-114.1 37.1 L-106.6 52.4 L-95 65 L-80.4 73.8 L-63.9 78.2 L-46.8 77.7 L-30.6 72.4 L-16.5 62.8 L-5.7 49.5 L1 33.8 L2.9 16.8 L-0 -0 L-2.4 -16.9 L-9.5 -32.4 L-20.7 -45.3 L-35.1 -54.6 L-51.5 -59.4 L-68.5 -59.4 L-84.9 -54.6 L-99.3 -45.3 L-110.5 -32.4 L-117.6 -16.9 L-120 0 L-117.6 16.9 L-110.5 32.4 L-99.3 45.3 L-84.9 54.6 L-68.5 59.4 L-51.5 59.4 L-35.1 54.6 L-20.7 45.3 L-9.5 32.4 L-2.4 16.9 L-0 -0 L2.9 -16.8 L1 -33.8 L-5.7 -49.5 L-16.5 -62.8 L-30.6 -72.4 L-46.8 -77.7 L-63.9 -78.2 L-80.4 -73.8 L-95 -65 L-106.6 -52.4 L-114.1 -37.1 L-117 -20.2 L-115.1 -3.3 L-108.4 12.4 L-97.6 25.7 L-83.5 35.3 L-67.3 40.6 L-50.2 41.1 L-33.7 36.7 L-19.1 27.9 L-7.5 15.3 L-0 -0 L8 -15.1 L11.4 -31.8 L9.9 -48.9 L3.7 -64.8 L-6.7 -78.3 L-20.5 -88.3 L-36.6 -94.1 L-53.7 -95 L-70.3 -91.2 L-85.2 -82.8 L-97.1 -70.5 L-105 -55.4 L-108.4 -38.7 L-107 -21.7 L-100.8 -5.8 L-90.4 7.8 L-76.5 17.8 L-60.5 23.5 L-43.4 24.5 L-26.8 20.6 L-11.9 12.2 L0 -0 L12.2 -11.9 L20.6 -26.8 L24.5 -43.4 L23.5 -60.5 L17.8 -76.5 L7.8 -90.4 L-5.8 -100.8 L-21.7 -107 L-38.7 -108.4 L-55.4 -105 L-70.5 -97.1 L-82.8 -85.2 L-91.2 -70.3 L-95 -53.7 L-94.1 -36.6 L-88.3 -20.5 L-78.3 -6.7 L-64.8 3.7 L-48.9 9.9 L-31.8 11.4 L-15.1 8 L0 -0 L15.3 -7.5 L27.9 -19.1 L36.7 -33.7 L41.1 -50.2 L40.6 -67.3 L35.3 -83.5 L25.7 -97.6 L12.4 -108.4 L-3.3 -115.1 L-20.2 -117 L-37.1 -114.1 L-52.4 -106.6 L-65 -95 L-73.8 -80.4 L-78.2 -63.9 L-77.7 -46.8 L-72.4 -30.6 L-62.8 -16.5 L-49.5 -5.7 L-33.8 1 L-16.8 2.9 L0 -0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : rosace(20, 60)</figcaption></figure></div></div><div class="lab" data-id="d6b" data-h="250">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+# Écris et documente rosace(nb, rayon)
+
+
+rosace(20, 60)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d6b"><div class="hint" data-label="Indice 1"><p>Comme le flocon de carrés, avec des cercles !</p></div><div class="hint" data-label="Indice 2"><p>Une boucle de <code>nb</code> tours : <code>circle(rayon)</code> puis <code>right(360 / nb)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def rosace(nb, rayon):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for i in range(___):
+        circle(_____)
+        right(________)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def rosace(nb, rayon):
+    &quot;&quot;&quot;Trace nb cercles de rayon donné, répartis sur un tour complet.&quot;&quot;&quot;
+    for i in range(nb):
+        circle(rayon)
+        right(360 / nb)
+
+rosace(20, 60)
+
+done()</pre></div></div></div><div class="defi" id="d6c"><span class="badge">Défi 6c</span><h3>Le motif de petits et grands cercles</h3><div class="brief"><div class="brief-text"><p>Écris une fonction documentée <code>motif(nb, petit, grand)</code> qui répète <code>nb</code> fois un petit cercle et un grand cercle. Objectif : <code>motif(5, 25, 50)</code>.</p></div><div class="targets"><figure class="target"><svg viewBox="-143 -112 285.9 214.4" role="img" aria-label="Objectif : motif(5, 25, 50)" preserveAspectRatio="xMidYMid meet"><rect x="-143" y="-112" width="285.9" height="214.4" fill="white"/><path d="M0 -0 L9.6 -1.9 L17.7 -7.3 L23.1 -15.4 L25 -25 L23.1 -34.6 L17.7 -42.7 L9.6 -48.1 L0 -50 L-9.6 -48.1 L-17.7 -42.7 L-23.1 -34.6 L-25 -25 L-23.1 -15.4 L-17.7 -7.3 L-9.6 -1.9 L-0 0 L15.4 -2.5 L29.4 -9.6 L40.5 -20.6 L47.5 -34.5 L50 -50 L47.5 -65.5 L40.5 -79.4 L29.4 -90.5 L15.4 -97.5 L0 -100 L-15.4 -97.5 L-29.4 -90.5 L-40.5 -79.4 L-47.5 -65.5 L-50 -50 L-47.5 -34.5 L-40.5 -20.6 L-29.4 -9.6 L-15.4 -2.5 L-0 0 L4.8 8.5 L12.4 14.6 L21.8 17.2 L31.5 16.1 L40 11.3 L46 3.6 L48.7 -5.8 L47.5 -15.4 L42.8 -24 L35.1 -30 L25.7 -32.6 L16.1 -31.5 L7.5 -26.7 L1.5 -19.1 L-1.1 -9.7 L-0 0 L7.1 13.9 L18.2 25 L32.1 32.1 L47.5 34.5 L63 32.1 L76.9 25 L88 13.9 L95.1 0 L97.5 -15.4 L95.1 -30.9 L88 -44.8 L76.9 -55.9 L63 -63 L47.5 -65.5 L32.1 -63 L18.2 -55.9 L7.1 -44.8 L-0 -30.9 L-2.5 -15.4 L-0 0 L-6.6 7.2 L-10 16.3 L-9.6 26.1 L-5.5 34.9 L1.6 41.5 L10.8 44.9 L20.5 44.5 L29.4 40.5 L36 33.3 L39.4 24.1 L39 14.4 L34.9 5.5 L27.8 -1.1 L18.6 -4.5 L8.9 -4.1 L-0 0 L-11.1 11.1 L-18.2 25 L-20.6 40.5 L-18.2 55.9 L-11.1 69.8 L-0 80.9 L13.9 88 L29.4 90.5 L44.8 88 L58.8 80.9 L69.8 69.8 L76.9 55.9 L79.4 40.5 L76.9 25 L69.8 11.1 L58.8 0 L44.8 -7.1 L29.4 -9.6 L13.9 -7.1 L-0 0 L-8.9 -4.1 L-18.6 -4.5 L-27.8 -1.1 L-34.9 5.5 L-39 14.4 L-39.4 24.1 L-36 33.3 L-29.4 40.5 L-20.5 44.5 L-10.8 44.9 L-1.6 41.5 L5.5 34.9 L9.6 26.1 L10 16.3 L6.6 7.2 L-0 0 L-13.9 -7.1 L-29.4 -9.6 L-44.8 -7.1 L-58.8 0 L-69.8 11.1 L-76.9 25 L-79.4 40.5 L-76.9 55.9 L-69.8 69.8 L-58.8 80.9 L-44.8 88 L-29.4 90.5 L-13.9 88 L-0 80.9 L11.1 69.8 L18.2 55.9 L20.6 40.5 L18.2 25 L11.1 11.1 L-0 0 L1.1 -9.7 L-1.5 -19.1 L-7.5 -26.7 L-16.1 -31.5 L-25.7 -32.6 L-35.1 -30 L-42.8 -24 L-47.5 -15.4 L-48.7 -5.8 L-46 3.6 L-40 11.3 L-31.5 16.1 L-21.8 17.2 L-12.4 14.6 L-4.8 8.5 L-0 0 L2.5 -15.4 L-0 -30.9 L-7.1 -44.8 L-18.2 -55.9 L-32.1 -63 L-47.5 -65.5 L-63 -63 L-76.9 -55.9 L-88 -44.8 L-95.1 -30.9 L-97.5 -15.4 L-95.1 0 L-88 13.9 L-76.9 25 L-63 32.1 L-47.5 34.5 L-32.1 32.1 L-18.2 25 L-7.1 13.9 L-0 0" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : motif(5, 25, 50)</figcaption></figure></div></div><div class="lab" data-id="d6c" data-h="250">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+
+# Écris et documente motif(nb, petit, grand)
+
+
+motif(5, 25, 50)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d6c"><div class="hint" data-label="Indice 1"><p>À chaque tour : un petit cercle, un grand cercle, puis on tourne.</p></div><div class="hint" data-label="Indice 2"><p>Pour 5 paires, on tourne de 360 ÷ 5 = 72°, donc en général de <code>360 / nb</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def motif(nb, petit, grand):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for i in range(___):
+        circle(_____)
+        circle(_____)
+        right(________)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def motif(nb, petit, grand):
+    &quot;&quot;&quot;Répète nb fois un petit cercle et un grand cercle,
+    en répartissant les paires sur un tour complet.&quot;&quot;&quot;
+    for i in range(nb):
+        circle(petit)
+        circle(grand)
+        right(360 / nb)
+
+motif(5, 25, 50)
+
+done()</pre></div></div></div><label class="done-check"><input type="checkbox" data-step="7"> J'ai terminé l'exercice 6</label></section>
+<section id="ex7" class="card cl-step lavender"><span class="badge">Exercice 7 · Séance 2 · 15 min</span><h2>Des branches de flocons : découper le problème</h2><p class="cl-lead">Un vrai flocon a 6 branches portant des V. On le construit avec trois fonctions, de la plus petite à la plus grande : chacune s’appuie sur la précédente <strong>et sur sa docstring</strong>.</p><div class="defi" id="d7"><span class="badge">Défi 7</span><h3>V, branche, flocon</h3><div class="brief"><div class="brief-text"><ol class="cl-list"><li><code>v(taille)</code> : un V de branches de longueur <code>taille</code>, à 45° de part et d’autre ; la tortue finit à sa position et dans sa direction de départ.</li><li><code>branche(longueur)</code> : une branche portant <strong>3 V</strong> régulièrement espacés (de taille <code>longueur / 4</code>), puis retour au point de départ.</li><li><code>flocon_branches(nb, longueur)</code> : un flocon de <code>nb</code> branches. Objectif : 6 branches de 120.</li></ol></div><div class="targets"><figure class="target"><svg viewBox="-45.5 -47.4 126.3 94.7" role="img" aria-label="① v(50)" preserveAspectRatio="xMidYMid meet"><rect x="-45.5" y="-47.4" width="126.3" height="94.7" fill="white"/><path d="M0 -0 L35.4 -35.4 L0 -0 L35.4 35.4 L0 -0" fill="none" stroke="black" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>① v(50)</figcaption></figure><figure class="target"><svg viewBox="-12 -75.2 200.5 150.4" role="img" aria-label="② branche(150)" preserveAspectRatio="xMidYMid meet"><rect x="-12" y="-75.2" width="200.5" height="150.4" fill="white"/><path d="M0 -0 L50 -0 L76.5 -26.5 L50 -0 L76.5 26.5 L50 -0 L100 -0 L126.5 -26.5 L100 -0 L126.5 26.5 L100 -0 L150 -0 L176.5 -26.5 L150 -0 L176.5 26.5 L150 -0 L0 -0" fill="none" stroke="black" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>② branche(150)</figcaption></figure><figure class="target"><svg viewBox="-199.8 -149.8 399.6 299.7" role="img" aria-label="③ flocon_branches(6, 120)" preserveAspectRatio="xMidYMid meet"><rect x="-199.8" y="-149.8" width="399.6" height="299.7" fill="white"/><path d="M0 -0 L40 -0 L61.2 -21.2 L40 -0 L61.2 21.2 L40 -0 L80 -0 L101.2 -21.2 L80 -0 L101.2 21.2 L80 -0 L120 -0 L141.2 -21.2 L120 -0 L141.2 21.2 L120 -0 L0 -0 L20 34.6 L49 42.4 L20 34.6 L12.2 63.6 L20 34.6 L40 69.3 L69 77 L40 69.3 L32.2 98.3 L40 69.3 L60 103.9 L89 111.7 L60 103.9 L52.2 132.9 L60 103.9 L-0 -0 L-20 34.6 L-12.2 63.6 L-20 34.6 L-49 42.4 L-20 34.6 L-40 69.3 L-32.2 98.3 L-40 69.3 L-69 77 L-40 69.3 L-60 103.9 L-52.2 132.9 L-60 103.9 L-89 111.7 L-60 103.9 L0 0 L-40 0 L-61.2 21.2 L-40 0 L-61.2 -21.2 L-40 0 L-80 0 L-101.2 21.2 L-80 0 L-101.2 -21.2 L-80 0 L-120 0 L-141.2 21.2 L-120 0 L-141.2 -21.2 L-120 0 L0 0 L-20 -34.6 L-49 -42.4 L-20 -34.6 L-12.2 -63.6 L-20 -34.6 L-40 -69.3 L-69 -77 L-40 -69.3 L-32.2 -98.3 L-40 -69.3 L-60 -103.9 L-89 -111.7 L-60 -103.9 L-52.2 -132.9 L-60 -103.9 L0 0 L20 -34.6 L12.2 -63.6 L20 -34.6 L49 -42.4 L20 -34.6 L40 -69.3 L32.2 -98.3 L40 -69.3 L69 -77 L40 -69.3 L60 -103.9 L52.2 -132.9 L60 -103.9 L89 -111.7 L60 -103.9 L-0 -0" fill="none" stroke="steelblue" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>③ flocon_branches(6, 120)</figcaption></figure></div></div><div class="lab" data-id="d7" data-h="420">
+<textarea class="starter" hidden>
+from turtle import *
+speed(0)
+pensize(3)
+
+# 1) v(taille)
+
+
+# 2) branche(longueur)
+
+
+# 3) flocon_branches(nb, longueur)
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d7"><div class="hint" data-label="Indice 1"><p>Pour respecter « revient au point de départ, même direction » : chaque <code>forward</code> est suivi d’un <code>backward</code> de même longueur, et les angles se compensent (<code>left(45)</code>, <code>right(90)</code>, <code>left(45)</code>).</p></div><div class="hint" data-label="Indice 2"><p><code>branche</code> : 3 fois « <code>forward(longueur / 3)</code> puis <code>v(longueur / 4)</code> », puis <code>backward(longueur)</code>. Ça marche <em>parce que</em> <code>v</code> respecte sa docstring. <code>flocon_branches</code> : <code>nb</code> branches, en tournant de <code>360 / nb</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def v(taille):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    left(45)
+    forward(taille)
+    backward(_____)
+    right(___)
+    forward(taille)
+    backward(taille)
+    left(___)
+
+def branche(longueur):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for i in range(___):
+        forward(longueur / 3)
+        v(________)
+    backward(________)
+
+def flocon_branches(nb, longueur):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for k in range(___):
+        branche(________)
+        right(________)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+speed(0)
+
+def v(taille):
+    &quot;&quot;&quot;Trace un V de branches de longueur taille (à 45° de part et d&#x27;autre).
+    La tortue finit à sa position et dans sa direction de départ.&quot;&quot;&quot;
+    left(45)
+    forward(taille)
+    backward(taille)
+    right(90)
+    forward(taille)
+    backward(taille)
+    left(45)
+
+def branche(longueur):
+    &quot;&quot;&quot;Trace une branche de longueur donnée portant 3 V régulièrement espacés,
+    puis ramène la tortue à son point de départ.&quot;&quot;&quot;
+    for i in range(3):
+        forward(longueur / 3)
+        v(longueur / 4)
+    backward(longueur)
+
+def flocon_branches(nb, longueur):
+    &quot;&quot;&quot;Trace un flocon de nb branches de longueur donnée.&quot;&quot;&quot;
+    for k in range(nb):
+        branche(longueur)
+        right(360 / nb)
+
+pensize(3)
+color(&quot;steelblue&quot;)
+flocon_branches(6, 120)
+
+done()</pre><p>Si <code>v</code> ne ramenait pas la tortue exactement à son point de départ, toute la branche serait décalée, puis tout le flocon. Les docstrings sont des <strong>contrats</strong> sur lesquels on construit la suite.</p></div></div></div><label class="done-check"><input type="checkbox" data-step="8"> J'ai terminé l'exercice 7</label></section>
+<section id="ex8" class="card cl-step"><span class="badge">Exercice 8 · pour aller plus loin</span><h2>Le flocon de Koch</h2><p class="cl-lead">Imaginé par Helge von Koch en 1904 : on part d’un triangle et on remplace chaque côté par un motif en forme de pic, puis on recommence sur chaque petit côté… C’est une <strong>fractale</strong> : chaque morceau ressemble au tout.</p><div class="targets"><figure class="target"><svg viewBox="-197.2 -108 394.4 295.8" role="img" aria-label="Niveau 0" preserveAspectRatio="xMidYMid meet"><rect x="-197.2" y="-108" width="394.4" height="295.8" fill="white"/><path d="M-150 -90 L150 -90 L-0 169.8 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Niveau 0</figcaption></figure><figure class="target"><svg viewBox="-258.7 -197.4 517.3 388" role="img" aria-label="Niveau 1" preserveAspectRatio="xMidYMid meet"><rect x="-258.7" y="-197.4" width="517.3" height="388" fill="white"/><path d="M-150 -90 L-50 -90 L0 -176.6 L50 -90 L150 -90 L100 -3.4 L150 83.2 L50 83.2 L-0 169.8 L-50 83.2 L-150 83.2 L-100 -3.4 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Niveau 1</figcaption></figure><figure class="target"><svg viewBox="-258.7 -197.4 517.3 388" role="img" aria-label="Niveau 2" preserveAspectRatio="xMidYMid meet"><rect x="-258.7" y="-197.4" width="517.3" height="388" fill="white"/><path d="M-150 -90 L-116.7 -90 L-100 -118.9 L-83.3 -90 L-50 -90 L-33.3 -118.9 L-50 -147.7 L-16.7 -147.7 L0 -176.6 L16.7 -147.7 L50 -147.7 L33.3 -118.9 L50 -90 L83.3 -90 L100 -118.9 L116.7 -90 L150 -90 L133.3 -61.1 L150 -32.3 L116.7 -32.3 L100 -3.4 L116.7 25.5 L150 25.5 L133.3 54.3 L150 83.2 L116.7 83.2 L100 112.1 L83.3 83.2 L50 83.2 L33.3 112.1 L50 140.9 L16.7 140.9 L-0 169.8 L-16.7 140.9 L-50 140.9 L-33.3 112.1 L-50 83.2 L-83.3 83.2 L-100 112.1 L-116.7 83.2 L-150 83.2 L-133.3 54.3 L-150 25.5 L-116.7 25.5 L-100 -3.4 L-116.7 -32.3 L-150 -32.3 L-133.3 -61.1 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Niveau 2</figcaption></figure><figure class="target"><svg viewBox="-258.7 -197.4 517.3 388" role="img" aria-label="Niveau 3" preserveAspectRatio="xMidYMid meet"><rect x="-258.7" y="-197.4" width="517.3" height="388" fill="white"/><path d="M-150 -90 L-138.9 -90 L-133.3 -99.6 L-127.8 -90 L-116.7 -90 L-111.1 -99.6 L-116.7 -109.2 L-105.6 -109.2 L-100 -118.9 L-94.4 -109.2 L-83.3 -109.2 L-88.9 -99.6 L-83.3 -90 L-72.2 -90 L-66.7 -99.6 L-61.1 -90 L-50 -90 L-44.4 -99.6 L-50 -109.2 L-38.9 -109.2 L-33.3 -118.9 L-38.9 -128.5 L-50 -128.5 L-44.4 -138.1 L-50 -147.7 L-38.9 -147.7 L-33.3 -157.4 L-27.8 -147.7 L-16.7 -147.7 L-11.1 -157.4 L-16.7 -167 L-5.6 -167 L0 -176.6 L5.6 -167 L16.7 -167 L11.1 -157.4 L16.7 -147.7 L27.8 -147.7 L33.3 -157.4 L38.9 -147.7 L50 -147.7 L44.4 -138.1 L50 -128.5 L38.9 -128.5 L33.3 -118.9 L38.9 -109.2 L50 -109.2 L44.4 -99.6 L50 -90 L61.1 -90 L66.7 -99.6 L72.2 -90 L83.3 -90 L88.9 -99.6 L83.3 -109.2 L94.4 -109.2 L100 -118.9 L105.6 -109.2 L116.7 -109.2 L111.1 -99.6 L116.7 -90 L127.8 -90 L133.3 -99.6 L138.9 -90 L150 -90 L144.4 -80.4 L150 -70.8 L138.9 -70.8 L133.3 -61.1 L138.9 -51.5 L150 -51.5 L144.4 -41.9 L150 -32.3 L138.9 -32.3 L133.3 -22.6 L127.8 -32.3 L116.7 -32.3 L111.1 -22.6 L116.7 -13 L105.6 -13 L100 -3.4 L105.6 6.2 L116.7 6.2 L111.1 15.8 L116.7 25.5 L127.8 25.5 L133.3 15.8 L138.9 25.5 L150 25.5 L144.4 35.1 L150 44.7 L138.9 44.7 L133.3 54.3 L138.9 64 L150 64 L144.4 73.6 L150 83.2 L138.9 83.2 L133.3 92.8 L127.8 83.2 L116.7 83.2 L111.1 92.8 L116.7 102.5 L105.6 102.5 L100 112.1 L94.4 102.5 L83.3 102.5 L88.9 92.8 L83.3 83.2 L72.2 83.2 L66.7 92.8 L61.1 83.2 L50 83.2 L44.4 92.8 L50 102.5 L38.9 102.5 L33.3 112.1 L38.9 121.7 L50 121.7 L44.4 131.3 L50 140.9 L38.9 140.9 L33.3 150.6 L27.8 140.9 L16.7 140.9 L11.1 150.6 L16.7 160.2 L5.6 160.2 L-0 169.8 L-5.6 160.2 L-16.7 160.2 L-11.1 150.6 L-16.7 140.9 L-27.8 140.9 L-33.3 150.6 L-38.9 140.9 L-50 140.9 L-44.4 131.3 L-50 121.7 L-38.9 121.7 L-33.3 112.1 L-38.9 102.5 L-50 102.5 L-44.4 92.8 L-50 83.2 L-61.1 83.2 L-66.7 92.8 L-72.2 83.2 L-83.3 83.2 L-88.9 92.8 L-83.3 102.5 L-94.4 102.5 L-100 112.1 L-105.6 102.5 L-116.7 102.5 L-111.1 92.8 L-116.7 83.2 L-127.8 83.2 L-133.3 92.8 L-138.9 83.2 L-150 83.2 L-144.4 73.6 L-150 64 L-138.9 64 L-133.3 54.3 L-138.9 44.7 L-150 44.7 L-144.4 35.1 L-150 25.5 L-138.9 25.5 L-133.3 15.8 L-127.8 25.5 L-116.7 25.5 L-111.1 15.8 L-116.7 6.2 L-105.6 6.2 L-100 -3.4 L-105.6 -13 L-116.7 -13 L-111.1 -22.6 L-116.7 -32.3 L-127.8 -32.3 L-133.3 -22.6 L-138.9 -32.3 L-150 -32.3 L-144.4 -41.9 L-150 -51.5 L-138.9 -51.5 L-133.3 -61.1 L-138.9 -70.8 L-150 -70.8 L-144.4 -80.4 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Niveau 3</figcaption></figure></div><div class="defi" id="d8a"><span class="badge">Défi 8a</span><h3>Le motif de base</h3><div class="brief"><div class="brief-text"><p>Écris une fonction documentée <code>cote_koch_1(longueur)</code> : on coupe le segment en <strong>3 parties égales</strong> et on remplace celle du milieu par un pic (deux côtés d’un triangle équilatéral), soit 4 segments de longueur <code>longueur / 3</code>.</p></div><div class="targets"><figure class="target"><svg viewBox="-168 -169.3 336 252" role="img" aria-label="Objectif : cote_koch_1(300)" preserveAspectRatio="xMidYMid meet"><rect x="-168" y="-169.3" width="336" height="252" fill="white"/><path d="M-150 -0 L-50 -0 L0 -86.6 L50 -0 L150 -0" fill="none" stroke="black" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : cote_koch_1(300)</figcaption></figure></div></div><div class="lab" data-id="d8a" data-h="330">
+<textarea class="starter" hidden>
+from turtle import *
+
+# Écris et documente cote_koch_1(longueur)
+
+
+# Test (placement déjà écrit pour toi)
+pensize(2)
+penup()
+goto(-150, 0)
+pendown()
+cote_koch_1(300)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d8a"><div class="hint" data-label="Indice 1"><p>4 segments de même longueur ; entre deux segments, la tortue tourne. Dans quel sens, et de combien (les angles d’un triangle équilatéral font 60°) ?</p></div><div class="hint" data-label="Indice 2"><p>Avance, <code>left(60)</code>, avance, <code>right(120)</code>, avance, <code>left(60)</code>, avance. Total : +60 − 120 + 60 = 0° : la tortue finit dans sa direction de départ, à écrire dans la docstring.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def cote_koch_1(longueur):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    l = longueur / ___
+    forward(l)
+    left(___)
+    forward(l)
+    right(___)
+    forward(l)
+    left(___)
+    forward(l)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def cote_koch_1(longueur):
+    &quot;&quot;&quot;Trace le motif de Koch de niveau 1 sur un segment de longueur donnée.
+    La tortue finit au bout du segment, dans sa direction de départ.&quot;&quot;&quot;
+    l = longueur / 3
+    forward(l)
+    left(60)
+    forward(l)
+    right(120)
+    forward(l)
+    left(60)
+    forward(l)
+
+pensize(2)
+penup()
+goto(-150, 0)
+pendown()
+cote_koch_1(300)
+
+done()</pre></div></div></div><div class="defi" id="d8b"><span class="badge">Défi 8b</span><h3>Le niveau 1</h3><div class="brief"><div class="brief-text"><p>Un triangle, c’est 3 fois « avance de 300, tourne à droite de 120° ». Remplace chaque « avance » par ton motif.</p></div><div class="targets"><figure class="target"><svg viewBox="-258.7 -197.4 517.3 388" role="img" aria-label="Objectif : niveau 1" preserveAspectRatio="xMidYMid meet"><rect x="-258.7" y="-197.4" width="517.3" height="388" fill="white"/><path d="M-150 -90 L-50 -90 L0 -176.6 L50 -90 L150 -90 L100 -3.4 L150 83.2 L50 83.2 L-0 169.8 L-50 83.2 L-150 83.2 L-100 -3.4 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : niveau 1</figcaption></figure></div></div><div class="lab" data-id="d8b" data-h="360">
+<textarea class="starter" hidden>
+from turtle import *
+
+# Recopie ici cote_koch_1(longueur)
+
+
+# Placement de départ (déjà écrit pour toi)
+speed(0)
+penup()
+goto(-150, 90)
+pendown()
+
+# Le flocon de niveau 1
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d8b"><div class="hint" data-label="Indice 1"><p>Commence par un simple triangle de côté 300 avec <code>right(120)</code>, puis remplace une seule instruction.</p></div><div class="hint" data-label="Indice 2"><p>3 tours de boucle : <code>cote_koch_1(300)</code> puis <code>right(120)</code>. En tournant à droite, les pics (tracés à gauche) pointent vers l’extérieur.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">for i in range(___):
+    cote_koch_1(___)
+    right(___)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def cote_koch_1(longueur):
+    &quot;&quot;&quot;Trace le motif de Koch de niveau 1 sur un segment de longueur donnée.
+    La tortue finit au bout du segment, dans sa direction de départ.&quot;&quot;&quot;
+    l = longueur / 3
+    forward(l)
+    left(60)
+    forward(l)
+    right(120)
+    forward(l)
+    left(60)
+    forward(l)
+
+speed(0)
+penup()
+goto(-150, 90)
+pendown()
+for i in range(3):
+    cote_koch_1(300)
+    right(120)
+
+done()</pre></div></div></div><div class="defi" id="d8c"><span class="badge">Défi 8c</span><h3>Le niveau 2</h3><div class="brief"><div class="brief-text"><p>Écris <code>cote_koch_2(longueur)</code> : même forme que <code>cote_koch_1</code>, mais chaque <code>forward(l)</code> devient <code>cote_koch_1(l)</code>. Puis trace le flocon de niveau 2.</p></div><div class="targets"><figure class="target"><svg viewBox="-258.7 -197.4 517.3 388" role="img" aria-label="Objectif : niveau 2" preserveAspectRatio="xMidYMid meet"><rect x="-258.7" y="-197.4" width="517.3" height="388" fill="white"/><path d="M-150 -90 L-116.7 -90 L-100 -118.9 L-83.3 -90 L-50 -90 L-33.3 -118.9 L-50 -147.7 L-16.7 -147.7 L0 -176.6 L16.7 -147.7 L50 -147.7 L33.3 -118.9 L50 -90 L83.3 -90 L100 -118.9 L116.7 -90 L150 -90 L133.3 -61.1 L150 -32.3 L116.7 -32.3 L100 -3.4 L116.7 25.5 L150 25.5 L133.3 54.3 L150 83.2 L116.7 83.2 L100 112.1 L83.3 83.2 L50 83.2 L33.3 112.1 L50 140.9 L16.7 140.9 L-0 169.8 L-16.7 140.9 L-50 140.9 L-33.3 112.1 L-50 83.2 L-83.3 83.2 L-100 112.1 L-116.7 83.2 L-150 83.2 L-133.3 54.3 L-150 25.5 L-116.7 25.5 L-100 -3.4 L-116.7 -32.3 L-150 -32.3 L-133.3 -61.1 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : niveau 2</figcaption></figure></div></div><div class="lab" data-id="d8c" data-h="440">
+<textarea class="starter" hidden>
+from turtle import *
+
+# Recopie ici cote_koch_1(longueur)
+
+
+# Écris et documente cote_koch_2(longueur)
+
+
+# Placement de départ (déjà écrit pour toi)
+speed(0)
+penup()
+goto(-150, 90)
+pendown()
+
+# Le flocon de niveau 2
+
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d8c"><div class="hint" data-label="Indice 1"><p>Le motif de niveau 2 est le motif de niveau 1 dont chaque petit segment est lui-même un motif de niveau 1, trois fois plus petit.</p></div><div class="hint" data-label="Indice 2"><p>Copie <code>cote_koch_1</code>, renomme-la <code>cote_koch_2</code> et remplace les 4 <code>forward(l)</code> par <code>cote_koch_1(l)</code> ; les virages ne changent pas.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def cote_koch_2(longueur):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    l = longueur / 3
+    ___________(l)
+    left(60)
+    ___________(l)
+    right(120)
+    ___________(l)
+    left(60)
+    ___________(l)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def cote_koch_1(longueur):
+    &quot;&quot;&quot;Trace le motif de Koch de niveau 1 sur un segment de longueur donnée.
+    La tortue finit au bout du segment, dans sa direction de départ.&quot;&quot;&quot;
+    l = longueur / 3
+    forward(l)
+    left(60)
+    forward(l)
+    right(120)
+    forward(l)
+    left(60)
+    forward(l)
+
+def cote_koch_2(longueur):
+    &quot;&quot;&quot;Trace le motif de Koch de niveau 2 sur un segment de longueur donnée.&quot;&quot;&quot;
+    l = longueur / 3
+    cote_koch_1(l)
+    left(60)
+    cote_koch_1(l)
+    right(120)
+    cote_koch_1(l)
+    left(60)
+    cote_koch_1(l)
+
+speed(0)
+penup()
+goto(-150, 90)
+pendown()
+for i in range(3):
+    cote_koch_2(300)
+    right(120)
+
+done()</pre><p>Pour le niveau 3, il faudrait <code>cote_koch_3</code> qui appelle <code>cote_koch_2</code>, et ainsi de suite… Le défi 8d règle ça.</p></div></div></div><div class="defi" id="d8d"><span class="badge">Super défi 8d</span><h3>La récursivité : une seule fonction pour tous les niveaux</h3><div class="brief"><div class="brief-text"><p><code>cote_koch_2</code> appelle <code>cote_koch_1</code>, qui « appellerait » <code>cote_koch_0</code> (un simple <code>forward</code>). Écris une seule fonction <code>cote_koch(longueur, niveau)</code> qui <strong>s’appelle elle-même</strong> avec <code>niveau - 1</code>, puis <code>flocon_koch(cote, niveau)</code>.</p><div class="cl-box cl-learn"><p>Une fonction <strong>récursive</strong> a toujours un <strong>cas de base</strong> qui arrête les appels (ici : <code>if niveau == 0:</code> on trace un simple segment) et un <strong>cas récursif</strong> qui se rapproche du cas de base (ici : 4 appels avec <code>niveau - 1</code>). Sans cas de base, les appels ne s’arrêteraient jamais : erreur <em>RecursionError</em>. Tu étudieras la récursivité en détail en Terminale.</p></div></div><div class="targets"><figure class="target"><svg viewBox="-258.7 -197.4 517.3 388" role="img" aria-label="Objectif : flocon_koch(300, 4)" preserveAspectRatio="xMidYMid meet"><rect x="-258.7" y="-197.4" width="517.3" height="388" fill="white"/><path d="M-150 -90 L-146.3 -90 L-144.4 -93.2 L-142.6 -90 L-138.9 -90 L-137 -93.2 L-138.9 -96.4 L-135.2 -96.4 L-133.3 -99.6 L-131.5 -96.4 L-127.8 -96.4 L-129.6 -93.2 L-127.8 -90 L-124.1 -90 L-122.2 -93.2 L-120.4 -90 L-116.7 -90 L-114.8 -93.2 L-116.7 -96.4 L-113 -96.4 L-111.1 -99.6 L-113 -102.8 L-116.7 -102.8 L-114.8 -106 L-116.7 -109.2 L-113 -109.2 L-111.1 -112.5 L-109.3 -109.2 L-105.6 -109.2 L-103.7 -112.5 L-105.6 -115.7 L-101.8 -115.7 L-100 -118.9 L-98.2 -115.7 L-94.4 -115.7 L-96.3 -112.5 L-94.4 -109.2 L-90.7 -109.2 L-88.9 -112.5 L-87 -109.2 L-83.3 -109.2 L-85.2 -106 L-83.3 -102.8 L-87 -102.8 L-88.9 -99.6 L-87 -96.4 L-83.3 -96.4 L-85.2 -93.2 L-83.3 -90 L-79.6 -90 L-77.8 -93.2 L-75.9 -90 L-72.2 -90 L-70.4 -93.2 L-72.2 -96.4 L-68.5 -96.4 L-66.7 -99.6 L-64.8 -96.4 L-61.1 -96.4 L-63 -93.2 L-61.1 -90 L-57.4 -90 L-55.6 -93.2 L-53.7 -90 L-50 -90 L-48.1 -93.2 L-50 -96.4 L-46.3 -96.4 L-44.4 -99.6 L-46.3 -102.8 L-50 -102.8 L-48.1 -106 L-50 -109.2 L-46.3 -109.2 L-44.4 -112.5 L-42.6 -109.2 L-38.9 -109.2 L-37 -112.5 L-38.9 -115.7 L-35.2 -115.7 L-33.3 -118.9 L-35.2 -122.1 L-38.9 -122.1 L-37 -125.3 L-38.9 -128.5 L-42.6 -128.5 L-44.4 -125.3 L-46.3 -128.5 L-50 -128.5 L-48.1 -131.7 L-50 -134.9 L-46.3 -134.9 L-44.4 -138.1 L-46.3 -141.3 L-50 -141.3 L-48.1 -144.5 L-50 -147.7 L-46.3 -147.7 L-44.4 -150.9 L-42.6 -147.7 L-38.9 -147.7 L-37 -150.9 L-38.9 -154.2 L-35.2 -154.2 L-33.3 -157.4 L-31.5 -154.2 L-27.8 -154.2 L-29.6 -150.9 L-27.8 -147.7 L-24.1 -147.7 L-22.2 -150.9 L-20.4 -147.7 L-16.7 -147.7 L-14.8 -150.9 L-16.7 -154.2 L-13 -154.2 L-11.1 -157.4 L-13 -160.6 L-16.7 -160.6 L-14.8 -163.8 L-16.7 -167 L-13 -167 L-11.1 -170.2 L-9.3 -167 L-5.6 -167 L-3.7 -170.2 L-5.6 -173.4 L-1.9 -173.4 L0 -176.6 L1.9 -173.4 L5.6 -173.4 L3.7 -170.2 L5.6 -167 L9.3 -167 L11.1 -170.2 L13 -167 L16.7 -167 L14.8 -163.8 L16.7 -160.6 L13 -160.6 L11.1 -157.4 L13 -154.2 L16.7 -154.2 L14.8 -150.9 L16.7 -147.7 L20.4 -147.7 L22.2 -150.9 L24.1 -147.7 L27.8 -147.7 L29.6 -150.9 L27.8 -154.2 L31.5 -154.2 L33.3 -157.4 L35.2 -154.2 L38.9 -154.2 L37 -150.9 L38.9 -147.7 L42.6 -147.7 L44.4 -150.9 L46.3 -147.7 L50 -147.7 L48.1 -144.5 L50 -141.3 L46.3 -141.3 L44.4 -138.1 L46.3 -134.9 L50 -134.9 L48.1 -131.7 L50 -128.5 L46.3 -128.5 L44.4 -125.3 L42.6 -128.5 L38.9 -128.5 L37 -125.3 L38.9 -122.1 L35.2 -122.1 L33.3 -118.9 L35.2 -115.7 L38.9 -115.7 L37 -112.5 L38.9 -109.2 L42.6 -109.2 L44.4 -112.5 L46.3 -109.2 L50 -109.2 L48.1 -106 L50 -102.8 L46.3 -102.8 L44.4 -99.6 L46.3 -96.4 L50 -96.4 L48.1 -93.2 L50 -90 L53.7 -90 L55.6 -93.2 L57.4 -90 L61.1 -90 L63 -93.2 L61.1 -96.4 L64.8 -96.4 L66.7 -99.6 L68.5 -96.4 L72.2 -96.4 L70.4 -93.2 L72.2 -90 L75.9 -90 L77.8 -93.2 L79.6 -90 L83.3 -90 L85.2 -93.2 L83.3 -96.4 L87 -96.4 L88.9 -99.6 L87 -102.8 L83.3 -102.8 L85.2 -106 L83.3 -109.2 L87 -109.2 L88.9 -112.5 L90.7 -109.2 L94.4 -109.2 L96.3 -112.5 L94.4 -115.7 L98.2 -115.7 L100 -118.9 L101.8 -115.7 L105.6 -115.7 L103.7 -112.5 L105.6 -109.2 L109.3 -109.2 L111.1 -112.5 L113 -109.2 L116.7 -109.2 L114.8 -106 L116.7 -102.8 L113 -102.8 L111.1 -99.6 L113 -96.4 L116.7 -96.4 L114.8 -93.2 L116.7 -90 L120.4 -90 L122.2 -93.2 L124.1 -90 L127.8 -90 L129.6 -93.2 L127.8 -96.4 L131.5 -96.4 L133.3 -99.6 L135.2 -96.4 L138.9 -96.4 L137 -93.2 L138.9 -90 L142.6 -90 L144.4 -93.2 L146.3 -90 L150 -90 L148.2 -86.8 L150 -83.6 L146.3 -83.6 L144.4 -80.4 L146.3 -77.2 L150 -77.2 L148.2 -74 L150 -70.8 L146.3 -70.8 L144.4 -67.5 L142.6 -70.8 L138.9 -70.8 L137 -67.5 L138.9 -64.3 L135.2 -64.3 L133.3 -61.1 L135.2 -57.9 L138.9 -57.9 L137 -54.7 L138.9 -51.5 L142.6 -51.5 L144.4 -54.7 L146.3 -51.5 L150 -51.5 L148.2 -48.3 L150 -45.1 L146.3 -45.1 L144.4 -41.9 L146.3 -38.7 L150 -38.7 L148.2 -35.5 L150 -32.3 L146.3 -32.3 L144.4 -29.1 L142.6 -32.3 L138.9 -32.3 L137 -29.1 L138.9 -25.9 L135.2 -25.9 L133.3 -22.6 L131.5 -25.9 L127.8 -25.9 L129.6 -29.1 L127.8 -32.3 L124.1 -32.3 L122.2 -29.1 L120.4 -32.3 L116.7 -32.3 L114.8 -29.1 L116.7 -25.9 L113 -25.9 L111.1 -22.6 L113 -19.4 L116.7 -19.4 L114.8 -16.2 L116.7 -13 L113 -13 L111.1 -9.8 L109.3 -13 L105.6 -13 L103.7 -9.8 L105.6 -6.6 L101.8 -6.6 L100 -3.4 L101.8 -0.2 L105.6 -0.2 L103.7 3 L105.6 6.2 L109.3 6.2 L111.1 3 L113 6.2 L116.7 6.2 L114.8 9.4 L116.7 12.6 L113 12.6 L111.1 15.8 L113 19.1 L116.7 19.1 L114.8 22.3 L116.7 25.5 L120.4 25.5 L122.2 22.3 L124.1 25.5 L127.8 25.5 L129.6 22.3 L127.8 19.1 L131.5 19.1 L133.3 15.8 L135.2 19.1 L138.9 19.1 L137 22.3 L138.9 25.5 L142.6 25.5 L144.4 22.3 L146.3 25.5 L150 25.5 L148.2 28.7 L150 31.9 L146.3 31.9 L144.4 35.1 L146.3 38.3 L150 38.3 L148.2 41.5 L150 44.7 L146.3 44.7 L144.4 47.9 L142.6 44.7 L138.9 44.7 L137 47.9 L138.9 51.1 L135.2 51.1 L133.3 54.3 L135.2 57.5 L138.9 57.5 L137 60.8 L138.9 64 L142.6 64 L144.4 60.8 L146.3 64 L150 64 L148.2 67.2 L150 70.4 L146.3 70.4 L144.4 73.6 L146.3 76.8 L150 76.8 L148.2 80 L150 83.2 L146.3 83.2 L144.4 86.4 L142.6 83.2 L138.9 83.2 L137 86.4 L138.9 89.6 L135.2 89.6 L133.3 92.8 L131.5 89.6 L127.8 89.6 L129.6 86.4 L127.8 83.2 L124.1 83.2 L122.2 86.4 L120.4 83.2 L116.7 83.2 L114.8 86.4 L116.7 89.6 L113 89.6 L111.1 92.8 L113 96 L116.7 96 L114.8 99.2 L116.7 102.5 L113 102.5 L111.1 105.7 L109.3 102.5 L105.6 102.5 L103.7 105.7 L105.6 108.9 L101.8 108.9 L100 112.1 L98.2 108.9 L94.4 108.9 L96.3 105.7 L94.4 102.5 L90.7 102.5 L88.9 105.7 L87 102.5 L83.3 102.5 L85.2 99.2 L83.3 96 L87 96 L88.9 92.8 L87 89.6 L83.3 89.6 L85.2 86.4 L83.3 83.2 L79.6 83.2 L77.8 86.4 L75.9 83.2 L72.2 83.2 L70.4 86.4 L72.2 89.6 L68.5 89.6 L66.7 92.8 L64.8 89.6 L61.1 89.6 L63 86.4 L61.1 83.2 L57.4 83.2 L55.6 86.4 L53.7 83.2 L50 83.2 L48.1 86.4 L50 89.6 L46.3 89.6 L44.4 92.8 L46.3 96 L50 96 L48.1 99.2 L50 102.5 L46.3 102.5 L44.4 105.7 L42.6 102.5 L38.9 102.5 L37 105.7 L38.9 108.9 L35.2 108.9 L33.3 112.1 L35.2 115.3 L38.9 115.3 L37 118.5 L38.9 121.7 L42.6 121.7 L44.4 118.5 L46.3 121.7 L50 121.7 L48.1 124.9 L50 128.1 L46.3 128.1 L44.4 131.3 L46.3 134.5 L50 134.5 L48.1 137.7 L50 140.9 L46.3 140.9 L44.4 144.2 L42.6 140.9 L38.9 140.9 L37 144.2 L38.9 147.4 L35.2 147.4 L33.3 150.6 L31.5 147.4 L27.8 147.4 L29.6 144.2 L27.8 140.9 L24.1 140.9 L22.2 144.2 L20.4 140.9 L16.7 140.9 L14.8 144.2 L16.7 147.4 L13 147.4 L11.1 150.6 L13 153.8 L16.7 153.8 L14.8 157 L16.7 160.2 L13 160.2 L11.1 163.4 L9.3 160.2 L5.6 160.2 L3.7 163.4 L5.6 166.6 L1.9 166.6 L0 169.8 L-1.9 166.6 L-5.6 166.6 L-3.7 163.4 L-5.6 160.2 L-9.3 160.2 L-11.1 163.4 L-13 160.2 L-16.7 160.2 L-14.8 157 L-16.7 153.8 L-13 153.8 L-11.1 150.6 L-13 147.4 L-16.7 147.4 L-14.8 144.2 L-16.7 140.9 L-20.4 140.9 L-22.2 144.2 L-24.1 140.9 L-27.8 140.9 L-29.6 144.2 L-27.8 147.4 L-31.5 147.4 L-33.3 150.6 L-35.2 147.4 L-38.9 147.4 L-37 144.2 L-38.9 140.9 L-42.6 140.9 L-44.4 144.2 L-46.3 140.9 L-50 140.9 L-48.1 137.7 L-50 134.5 L-46.3 134.5 L-44.4 131.3 L-46.3 128.1 L-50 128.1 L-48.1 124.9 L-50 121.7 L-46.3 121.7 L-44.4 118.5 L-42.6 121.7 L-38.9 121.7 L-37 118.5 L-38.9 115.3 L-35.2 115.3 L-33.3 112.1 L-35.2 108.9 L-38.9 108.9 L-37 105.7 L-38.9 102.5 L-42.6 102.5 L-44.4 105.7 L-46.3 102.5 L-50 102.5 L-48.1 99.2 L-50 96 L-46.3 96 L-44.4 92.8 L-46.3 89.6 L-50 89.6 L-48.1 86.4 L-50 83.2 L-53.7 83.2 L-55.6 86.4 L-57.4 83.2 L-61.1 83.2 L-63 86.4 L-61.1 89.6 L-64.8 89.6 L-66.7 92.8 L-68.5 89.6 L-72.2 89.6 L-70.4 86.4 L-72.2 83.2 L-75.9 83.2 L-77.8 86.4 L-79.6 83.2 L-83.3 83.2 L-85.2 86.4 L-83.3 89.6 L-87 89.6 L-88.9 92.8 L-87 96 L-83.3 96 L-85.2 99.2 L-83.3 102.5 L-87 102.5 L-88.9 105.7 L-90.7 102.5 L-94.4 102.5 L-96.3 105.7 L-94.4 108.9 L-98.2 108.9 L-100 112.1 L-101.8 108.9 L-105.6 108.9 L-103.7 105.7 L-105.6 102.5 L-109.3 102.5 L-111.1 105.7 L-113 102.5 L-116.7 102.5 L-114.8 99.2 L-116.7 96 L-113 96 L-111.1 92.8 L-113 89.6 L-116.7 89.6 L-114.8 86.4 L-116.7 83.2 L-120.4 83.2 L-122.2 86.4 L-124.1 83.2 L-127.8 83.2 L-129.6 86.4 L-127.8 89.6 L-131.5 89.6 L-133.3 92.8 L-135.2 89.6 L-138.9 89.6 L-137 86.4 L-138.9 83.2 L-142.6 83.2 L-144.4 86.4 L-146.3 83.2 L-150 83.2 L-148.2 80 L-150 76.8 L-146.3 76.8 L-144.4 73.6 L-146.3 70.4 L-150 70.4 L-148.2 67.2 L-150 64 L-146.3 64 L-144.4 60.8 L-142.6 64 L-138.9 64 L-137 60.8 L-138.9 57.5 L-135.2 57.5 L-133.3 54.3 L-135.2 51.1 L-138.9 51.1 L-137 47.9 L-138.9 44.7 L-142.6 44.7 L-144.4 47.9 L-146.3 44.7 L-150 44.7 L-148.2 41.5 L-150 38.3 L-146.3 38.3 L-144.4 35.1 L-146.3 31.9 L-150 31.9 L-148.2 28.7 L-150 25.5 L-146.3 25.5 L-144.4 22.3 L-142.6 25.5 L-138.9 25.5 L-137 22.3 L-138.9 19.1 L-135.2 19.1 L-133.3 15.8 L-131.5 19.1 L-127.8 19.1 L-129.6 22.3 L-127.8 25.5 L-124.1 25.5 L-122.2 22.3 L-120.4 25.5 L-116.7 25.5 L-114.8 22.3 L-116.7 19.1 L-113 19.1 L-111.1 15.8 L-113 12.6 L-116.7 12.6 L-114.8 9.4 L-116.7 6.2 L-113 6.2 L-111.1 3 L-109.3 6.2 L-105.6 6.2 L-103.7 3 L-105.6 -0.2 L-101.8 -0.2 L-100 -3.4 L-101.8 -6.6 L-105.6 -6.6 L-103.7 -9.8 L-105.6 -13 L-109.3 -13 L-111.1 -9.8 L-113 -13 L-116.7 -13 L-114.8 -16.2 L-116.7 -19.4 L-113 -19.4 L-111.1 -22.6 L-113 -25.9 L-116.7 -25.9 L-114.8 -29.1 L-116.7 -32.3 L-120.4 -32.3 L-122.2 -29.1 L-124.1 -32.3 L-127.8 -32.3 L-129.6 -29.1 L-127.8 -25.9 L-131.5 -25.9 L-133.3 -22.6 L-135.2 -25.9 L-138.9 -25.9 L-137 -29.1 L-138.9 -32.3 L-142.6 -32.3 L-144.4 -29.1 L-146.3 -32.3 L-150 -32.3 L-148.2 -35.5 L-150 -38.7 L-146.3 -38.7 L-144.4 -41.9 L-146.3 -45.1 L-150 -45.1 L-148.2 -48.3 L-150 -51.5 L-146.3 -51.5 L-144.4 -54.7 L-142.6 -51.5 L-138.9 -51.5 L-137 -54.7 L-138.9 -57.9 L-135.2 -57.9 L-133.3 -61.1 L-135.2 -64.3 L-138.9 -64.3 L-137 -67.5 L-138.9 -70.8 L-142.6 -70.8 L-144.4 -67.5 L-146.3 -70.8 L-150 -70.8 L-148.2 -74 L-150 -77.2 L-146.3 -77.2 L-144.4 -80.4 L-146.3 -83.6 L-150 -83.6 L-148.2 -86.8 L-150 -90" fill="none" stroke="black" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><figcaption>Objectif : flocon_koch(300, 4)</figcaption></figure></div></div><div class="lab" data-id="d8d" data-h="460">
+<textarea class="starter" hidden>
+from turtle import *
+
+# Écris et documente cote_koch(longueur, niveau)
+
+
+# Écris et documente flocon_koch(cote, niveau)
+
+
+# Placement de départ (déjà écrit pour toi)
+speed(0)
+penup()
+goto(-150, 90)
+pendown()
+
+flocon_koch(300, 4)
+
+done()
+</textarea>
+</div>
+<div class="hints" data-id="d8d"><div class="hint" data-label="Indice 1"><p><code>cote_koch_1</code> et <code>cote_koch_2</code> ont exactement la même forme : seule change la fonction appelée pour chaque petit segment, « d’un niveau en dessous ».</p></div><div class="hint" data-label="Indice 2"><p>Si <code>niveau == 0</code> : <code>forward(longueur)</code>. Sinon : le motif (4 morceaux de <code>longueur / 3</code>, virages 60°, 120°, 60°), chaque morceau tracé par <code>cote_koch(l, niveau - 1)</code>. <code>flocon_koch</code> : la boucle du défi 8b avec <code>cote_koch(cote, niveau)</code>.</p></div><div class="hint" data-label="Indice 3 · code à trous"><pre class="snip">def cote_koch(longueur, niveau):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    if niveau == ___:
+        forward(longueur)
+    else:
+        l = longueur / 3
+        cote_koch(l, niveau - ___)
+        left(60)
+        cote_koch(l, ________)
+        right(120)
+        cote_koch(l, ________)
+        left(60)
+        cote_koch(l, ________)
+
+def flocon_koch(cote, niveau):
+    &quot;&quot;&quot;...&quot;&quot;&quot;
+    for i in range(3):
+        cote_koch(____, ______)
+        right(120)</pre></div><div class="hint sol" data-label="Solution"><pre class="snip">from turtle import *
+
+def cote_koch(longueur, niveau):
+    &quot;&quot;&quot;Trace le motif de Koch de niveau donné (entier &gt;= 0)
+    sur un segment de longueur donnée.&quot;&quot;&quot;
+    if niveau == 0:
+        forward(longueur)
+    else:
+        l = longueur / 3
+        cote_koch(l, niveau - 1)
+        left(60)
+        cote_koch(l, niveau - 1)
+        right(120)
+        cote_koch(l, niveau - 1)
+        left(60)
+        cote_koch(l, niveau - 1)
+
+def flocon_koch(cote, niveau):
+    &quot;&quot;&quot;Trace le flocon de Koch de niveau donné, bâti sur un triangle de côté cote.&quot;&quot;&quot;
+    for i in range(3):
+        cote_koch(cote, niveau)
+        right(120)
+
+speed(0)
+penup()
+goto(-150, 90)
+pendown()
+flocon_koch(300, 4)
+
+done()</pre><p>Nombre de segments : chaque niveau multiplie par 4, donc 3 × 4<sup>n</sup> segments au niveau n (768 au niveau 4). Et le périmètre est multiplié par 4/3 à chaque niveau : il tend vers l’infini, alors que le flocon reste dans une zone bornée !</p></div></div></div><label class="done-check"><input type="checkbox" data-step="9"> J'ai terminé l'exercice 8</label></section>
+<section id="libre" class="card cl-step lavender"><span class="badge">Défi libre</span><h2>❄ Mon ciel de neige</h2>
+<p class="cl-lead">Réutilise tes fonctions documentées pour composer un ciel rempli de flocons différents. Contrainte : ton programme principal ne doit contenir que des <strong>appels</strong> de fonctions et des boucles, tout le reste est rangé dans des fonctions.</p>
+<div class="cl-box cl-challenge"><ol>
+<li>Écris une fonction <code>flocon_aleatoire()</code> qui choisit au hasard un type de flocon et sa taille (utilise <code>choice</code> sur une liste, ou <code>randint</code>).</li>
+<li>Place 15 flocons à des positions aléatoires avec <code>aller(x, y)</code>.</li>
+<li>Bonus : une liste de positions <code>[(x1, y1), (x2, y2), …]</code> parcourue avec <code>for (x, y) in positions:</code>.</li>
+</ol></div>
+<div class="lab" data-id="libre" data-h="400">
+<textarea class="starter" hidden>
+from turtle import *
+from random import randint, choice
+speed(0)
+bgcolor(&quot;midnightblue&quot;)
+color(&quot;white&quot;)
+
+def aller(x, y):
+    &quot;&quot;&quot;Déplace la tortue au point (x ; y) sans tracer.&quot;&quot;&quot;
+    penup()
+    goto(x, y)
+    pendown()
+
+# Recopie ici les fonctions dont tu as besoin
+
+
+# Programme principal : uniquement des appels
+
+
+hideturtle()
+done()
+</textarea>
+</div>
+</section>
+<section id="galerie" class="cl-cols">
+  <div class="card">
+    <span class="badge">Fin du TP</span>
+    <h2>📸 À rendre</h2>
+    <p>Dépose sur Classroom l'image de ton ciel de neige (bouton <strong>⬇ Image</strong>) et ton fichier <code>.py</code> (bouton <strong>⬇ Télécharger .py</strong>). Vérifie avant : chaque fonction a sa docstring, les noms sont explicites, et tous les tests passent.</p>
+  </div>
+  <div class="card lavender cl-step">
+    <span class="badge">Bilan</span>
+    <h2>✅ Ce que je sais faire</h2>
+    <ul class="checklist" id="bilan">
+      <li><label><input type="checkbox" data-skill="1"> Traduire un algorithme (Blockly) en Python avec des boucles <code>for</code></label></li>
+      <li><label><input type="checkbox" data-skill="2"> Spécifier une fonction avec une docstring</label></li>
+      <li><label><input type="checkbox" data-skill="3"> Distinguer une fonction qui renvoie (<code>return</code>) d'une fonction qui affiche ou dessine</label></li>
+      <li><label><input type="checkbox" data-skill="4"> Tester une fonction avec <code>assert</code></label></li>
+      <li><label><input type="checkbox" data-skill="5"> Écrire une fonction booléenne (<code>estAngleEntier</code>)</label></li>
+      <li><label><input type="checkbox" data-skill="8"> Choisir des noms explicites en respectant les règles de nommage</label></li>
+      <li><label><input type="checkbox" data-skill="6"> Utiliser un tuple et parcourir une liste</label></li>
+      <li><label><input type="checkbox" data-skill="7"> Bonus : écrire une fonction récursive (flocon de Koch)</label></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap foot"><p>© 2026 · Maths &amp; informatique · Python dans le navigateur grâce à <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a></p><a href="../../../index.html#contact">Contact</a></div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- =====================================================================
+     Mini-module turtle pour le navigateur.
+     Il reproduit l'essentiel de l'API du module turtle de Python et
+     enregistre les tracés ; la page les anime ensuite dans un canvas.
+     ===================================================================== -->
+<script type="text/x-python" id="turtle-src">
+"""Mini-module turtle (Code Lab) : enregistre les tracés pour le navigateur."""
+import math
+
+_ops = []
+_MAX_OPS = 150000
+_colormode = 1.0
+_turtles = []
+_screen = None
+_default = None
+
+
+class TurtleGraphicsError(Exception):
+    pass
+
+
+class Terminator(Exception):
+    pass
+
+
+_CSS = set("""aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond
+blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk
+crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray
+darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick
+floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey
+honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon
+lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink
+lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow
+lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple
+mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue
+mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid
+palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum
+powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen
+seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal
+thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen""".split())
+
+_FR = {"rouge": "red", "bleu": "blue", "vert": "green", "jaune": "yellow", "rose": "pink",
+       "blanc": "white", "noir": "black", "gris": "gray", "marron": "brown", "violette": "violet",
+       "bleuciel": "skyblue", "bleuclair": "lightblue", "doré": "gold", "dore": "gold",
+       "argent": "silver", "turquoise": "turquoise", "orange": "orange", "mauve": "plum"}
+
+
+def _emit(op):
+    if len(_ops) >= _MAX_OPS:
+        raise RuntimeError("Trop de tracés : ton programme ne s'arrête jamais ? (boucle infinie)")
+    _ops.append(op)
+
+
+def _r(v):
+    return round(float(v), 2)
+
+
+def _num(v, fn):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise TypeError("%s() attend un nombre, pas %r" % (fn, v))
+    return float(v)
+
+
+def _color(args):
+    c = args[0] if len(args) == 1 else tuple(args)
+    if isinstance(c, str):
+        s = c.strip().lower().replace(" ", "")
+        if s.startswith("#"):
+            if len(s) in (4, 7) and all(ch in "0123456789abcdef" for ch in s[1:]):
+                return s
+            raise TurtleGraphicsError("Code couleur invalide : %r (exemple correct : \"#ff88aa\")" % c)
+        if s in _CSS:
+            return s
+        if s in _FR:
+            raise TurtleGraphicsError("Couleur inconnue : %r. Les noms de couleurs sont en anglais : essaie %r." % (c, _FR[s]))
+        raise TurtleGraphicsError("Couleur inconnue : %r. Les noms de couleurs sont en anglais (red, blue, gold, hotpink…)." % c)
+    if isinstance(c, (tuple, list)) and len(c) == 3:
+        try:
+            r, g, b = [float(x) for x in c]
+        except (TypeError, ValueError):
+            raise TurtleGraphicsError("Couleur invalide : %r" % (c,))
+        if _colormode == 1.0:
+            if not all(0 <= x <= 1 for x in (r, g, b)):
+                raise TurtleGraphicsError("Couleur invalide : %r. Écris colormode(255) au début du programme pour utiliser des valeurs de 0 à 255." % (c,))
+            r, g, b = r * 255, g * 255, b * 255
+        elif not all(0 <= x <= 255 for x in (r, g, b)):
+            raise TurtleGraphicsError("Couleur invalide : %r. Chaque valeur doit être entre 0 et 255." % (c,))
+        return "rgb(%d,%d,%d)" % (round(r), round(g), round(b))
+    raise TurtleGraphicsError("Couleur invalide : %r" % (c,))
+
+
+class Turtle:
+    def __init__(self, shape="classic", undobuffersize=1000, visible=True):
+        _turtles.append(self)
+        self._id = len(_turtles)
+        self._x = 0.0
+        self._y = 0.0
+        self._h = 0.0
+        self._down = True
+        self._pc = "black"
+        self._fc = "black"
+        self._w = 1.0
+        self._visible = bool(visible)
+        self._filling = False
+        self._fpts = []
+        self._fsegs = []
+        self._shape = shape
+        self._speed = 3
+        _emit({"t": "new", "id": self._id, "v": self._visible, "s": shape})
+
+    # --- déplacements ---
+    def _goto(self, x, y):
+        a = [_r(self._x), _r(self._y), _r(x), _r(y)]
+        if self._down:
+            op = {"t": "L", "id": self._id, "a": a, "c": self._pc, "w": self._w}
+            _emit(op)
+            if self._filling:
+                self._fsegs.append(op)
+        else:
+            _emit({"t": "M", "id": self._id, "a": a})
+        self._x, self._y = float(x), float(y)
+        if self._filling:
+            self._fpts.append([_r(x), _r(y)])
+
+    def _turn(self, a):
+        self._h = (self._h + a) % 360
+        _emit({"t": "T", "id": self._id, "h": _r(self._h)})
+
+    def forward(self, distance):
+        d = _num(distance, "forward")
+        a = math.radians(self._h)
+        self._goto(self._x + d * math.cos(a), self._y + d * math.sin(a))
+
+    def backward(self, distance):
+        self.forward(-_num(distance, "backward"))
+
+    def left(self, angle):
+        self._turn(_num(angle, "left"))
+
+    def right(self, angle):
+        self._turn(-_num(angle, "right"))
+
+    def goto(self, x, y=None):
+        if y is None:
+            try:
+                x, y = x
+            except (TypeError, ValueError):
+                raise TypeError("goto() attend deux nombres : goto(x, y)")
+        self._goto(_num(x, "goto"), _num(y, "goto"))
+
+    def setx(self, x):
+        self._goto(_num(x, "setx"), self._y)
+
+    def sety(self, y):
+        self._goto(self._x, _num(y, "sety"))
+
+    def setheading(self, angle):
+        self._h = _num(angle, "setheading") % 360
+        _emit({"t": "T", "id": self._id, "h": _r(self._h)})
+
+    def home(self):
+        self._goto(0.0, 0.0)
+        self.setheading(0)
+
+    def circle(self, radius, extent=None, steps=None):
+        radius = _num(radius, "circle")
+        extent = 360.0 if extent is None else _num(extent, "circle")
+        if steps is None:
+            frac = abs(extent) / 360.0
+            steps = 1 + int(min(11 + abs(radius) / 6.0, 59.0) * frac)
+        steps = max(1, int(steps))
+        w = extent / steps
+        w2 = 0.5 * w
+        l = 2.0 * radius * math.sin(math.radians(w2))
+        if radius < 0:
+            l, w, w2 = -l, -w, -w2
+        self._turn(w2)
+        for _ in range(steps):
+            self.forward(l)
+            self._turn(w)
+        self._turn(-w2)
+
+    # --- état ---
+    def position(self):
+        return (round(self._x, 2), round(self._y, 2))
+
+    def xcor(self):
+        return round(self._x, 2)
+
+    def ycor(self):
+        return round(self._y, 2)
+
+    def heading(self):
+        return round(self._h, 2)
+
+    def distance(self, x, y=None):
+        if y is None:
+            x, y = x
+        return math.hypot(x - self._x, y - self._y)
+
+    def towards(self, x, y=None):
+        if y is None:
+            x, y = x
+        return math.degrees(math.atan2(y - self._y, x - self._x)) % 360
+
+    # --- crayon ---
+    def penup(self):
+        self._down = False
+
+    def pendown(self):
+        self._down = True
+
+    def isdown(self):
+        return self._down
+
+    def pensize(self, width=None):
+        if width is None:
+            return self._w
+        self._w = max(0.0, _num(width, "pensize"))
+
+    def _pen(self):
+        _emit({"t": "P", "id": self._id, "pc": self._pc, "fc": self._fc})
+
+    def pencolor(self, *args):
+        if not args:
+            return self._pc
+        self._pc = _color(args)
+        self._pen()
+
+    def fillcolor(self, *args):
+        if not args:
+            return self._fc
+        self._fc = _color(args)
+        self._pen()
+
+    def color(self, *args):
+        if not args:
+            return (self._pc, self._fc)
+        if len(args) == 2:
+            self._pc = _color((args[0],))
+            self._fc = _color((args[1],))
+        elif len(args) in (1, 3):
+            self._pc = self._fc = _color(args)
+        else:
+            raise TurtleGraphicsError("color() attend 1, 2 ou 3 valeurs")
+        self._pen()
+
+    def begin_fill(self):
+        self._filling = True
+        self._fpts = [[_r(self._x), _r(self._y)]]
+        self._fsegs = []
+
+    def end_fill(self):
+        if self._filling and len(self._fpts) > 2:
+            _emit({"t": "F", "id": self._id, "pts": self._fpts, "c": self._fc, "segs": self._fsegs})
+        self._filling = False
+        self._fpts = []
+        self._fsegs = []
+
+    def filling(self):
+        return self._filling
+
+    def dot(self, size=None, *color):
+        if isinstance(size, str) or isinstance(size, tuple):
+            color = (size,) + color
+            size = None
+        if size is None:
+            size = max(self._w + 4, self._w * 2)
+        c = _color(color) if color else self._pc
+        _emit({"t": "D", "x": _r(self._x), "y": _r(self._y), "r": _num(size, "dot"), "c": c})
+
+    def write(self, arg, move=False, align="left", font=("Arial", 8, "normal")):
+        f = list(font) + ["Arial", 8, "normal"][len(font):]
+        _emit({"t": "W", "x": _r(self._x), "y": _r(self._y), "s": str(arg), "al": str(align),
+               "f": [str(f[0]), float(f[1]), str(f[2])], "c": self._pc})
+
+    def stamp(self):
+        _emit({"t": "ST", "id": self._id})
+        return 0
+
+    def clear(self):
+        _emit({"t": "C"})
+
+    def reset(self):
+        _emit({"t": "C"})
+        self._down = False
+        self.home()
+        self._down = True
+        self._pc = self._fc = "black"
+        self._w = 1.0
+        self._pen()
+
+    # --- apparence ---
+    def speed(self, s=None):
+        if s is None:
+            return self._speed
+        names = {"fastest": 0, "fast": 10, "normal": 6, "slow": 3, "slowest": 1}
+        if isinstance(s, str):
+            s = names.get(s.lower(), 6)
+        s = _num(s, "speed")
+        s = 0 if (s > 10 or s < 0.5) else int(round(s))
+        self._speed = s
+        _emit({"t": "S", "id": self._id, "v": s})
+
+    def hideturtle(self):
+        self._visible = False
+        _emit({"t": "V", "id": self._id, "v": False})
+
+    def showturtle(self):
+        self._visible = True
+        _emit({"t": "V", "id": self._id, "v": True})
+
+    def isvisible(self):
+        return self._visible
+
+    def shape(self, name=None):
+        if name is None:
+            return self._shape
+        self._shape = str(name)
+        _emit({"t": "SH", "id": self._id, "s": self._shape})
+
+    def shapesize(self, *args, **kwargs):
+        pass
+
+    def getscreen(self):
+        return Screen()
+
+    def undo(self):
+        pass
+
+    def degrees(self, fullcircle=360.0):
+        pass
+
+    def tracer(self, *args, **kwargs):
+        return Screen().tracer(*args, **kwargs)
+
+    def onclick(self, *args, **kwargs):
+        pass
+
+    fd = forward
+    bk = back = backward
+    lt = left
+    rt = right
+    setpos = setposition = goto
+    seth = setheading
+    pos = position
+    pu = up = penup
+    pd = down = pendown
+    width = pensize
+    ht = hideturtle
+    st = showturtle
+    turtlesize = shapesize
+
+
+RawTurtle = Pen = Turtle
+
+
+class _Screen:
+    def __init__(self):
+        self._bg = "white"
+        self._tracer = 1
+
+    def bgcolor(self, *args):
+        if not args:
+            return self._bg
+        self._bg = _color(args)
+        _emit({"t": "B", "c": self._bg})
+
+    def tracer(self, n=None, delay=None):
+        if n is None:
+            return self._tracer
+        self._tracer = n
+        _emit({"t": "TR", "n": n})
+
+    def update(self):
+        pass
+
+    def colormode(self, cmode=None):
+        global _colormode
+        if cmode is None:
+            return _colormode
+        if cmode == 255:
+            _colormode = 255
+        elif cmode == 1 or cmode == 1.0:
+            _colormode = 1.0
+        else:
+            raise TurtleGraphicsError("colormode() accepte seulement 1.0 ou 255")
+
+    def clearscreen(self):
+        _emit({"t": "C"})
+
+    resetscreen = clear = reset = clearscreen
+
+    def turtles(self):
+        return list(_turtles)
+
+    def window_width(self):
+        return 640
+
+    def window_height(self):
+        return 480
+
+    def _noop(self, *args, **kwargs):
+        pass
+
+    title = setup = screensize = delay = exitonclick = mainloop = done = bye = _noop
+    onclick = onscreenclick = onkey = onkeypress = onkeyrelease = listen = ontimer = bgpic = _noop
+    register_shape = addshape = mode = _noop
+
+
+def Screen():
+    global _screen
+    if _screen is None:
+        _screen = _Screen()
+    return _screen
+
+
+def _getpen():
+    global _default
+    if _default is None:
+        _default = Turtle()
+    return _default
+
+
+_TMETHODS = ["forward", "fd", "backward", "bk", "back", "left", "lt", "right", "rt", "goto",
+             "setpos", "setposition", "setx", "sety", "setheading", "seth", "home", "circle",
+             "position", "pos", "xcor", "ycor", "heading", "distance", "towards", "penup", "pu",
+             "up", "pendown", "pd", "down", "isdown", "pensize", "width", "pencolor", "fillcolor",
+             "color", "begin_fill", "end_fill", "filling", "dot", "write", "stamp", "clear",
+             "reset", "speed", "hideturtle", "ht", "showturtle", "st", "isvisible", "shape",
+             "shapesize", "turtlesize", "undo", "degrees", "getscreen"]
+_SMETHODS = ["bgcolor", "tracer", "update", "colormode", "clearscreen", "resetscreen",
+             "turtles", "window_width", "window_height", "title", "setup", "screensize",
+             "delay", "exitonclick", "mainloop", "done", "bye", "onscreenclick", "onkey",
+             "onkeypress", "onkeyrelease", "listen", "ontimer", "bgpic", "register_shape",
+             "addshape", "mode"]
+
+
+def _make_t(name):
+    def f(*args, **kwargs):
+        return getattr(_getpen(), name)(*args, **kwargs)
+    f.__name__ = name
+    return f
+
+
+def _make_s(name):
+    def f(*args, **kwargs):
+        return getattr(Screen(), name)(*args, **kwargs)
+    f.__name__ = name
+    return f
+
+
+for _n in _TMETHODS:
+    globals()[_n] = _make_t(_n)
+for _n in _SMETHODS:
+    globals()[_n] = _make_s(_n)
+
+__all__ = ["Turtle", "RawTurtle", "Pen", "Screen", "TurtleGraphicsError", "Terminator"] + _TMETHODS + _SMETHODS
+</script>
+
+<!-- Exécution du code de l'élève + messages d'erreur en français -->
+<script type="text/x-python" id="runner-src">
+import sys, io, json, traceback
+if "/codelab" not in sys.path:
+    sys.path.insert(0, "/codelab")
+
+_FILE = "<mon_programme>"
+
+
+def _user_line(e):
+    if isinstance(e, SyntaxError) and e.filename == _FILE:
+        return e.lineno
+    line = None
+    tb = e.__traceback__
+    while tb is not None:
+        if tb.tb_frame.f_code.co_filename == _FILE:
+            line = tb.tb_lineno
+        tb = tb.tb_next
+    return line
+
+
+def _hint(e):
+    name = type(e).__name__
+    msg = str(e)
+    if isinstance(e, IndentationError):
+        if "unexpected indent" in msg:
+            return "Cette ligne est décalée alors qu'elle ne devrait pas l'être. Retire les espaces au début."
+        if "expected an indented block" in msg:
+            return "Après une ligne qui finit par « : », les lignes suivantes doivent être décalées de 4 espaces."
+        return "Problème de décalage (indentation) : les lignes d'un même bloc doivent avoir exactement le même nombre d'espaces."
+    if isinstance(e, SyntaxError):
+        if "expected ':'" in msg:
+            return "Il manque les deux-points « : » à la fin de la ligne (après for… ou def…)."
+        if "never closed" in msg or "unmatched" in msg:
+            return "Une parenthèse ou un crochet n'est pas fermé (ou fermé en trop). Compte-les !"
+        if "unterminated string" in msg:
+            return "Un texte entre guillemets n'est pas fermé : il manque un guillemet \"."
+        if "Perhaps you forgot a comma" in msg:
+            return "Il manque peut-être une virgule entre deux valeurs."
+        if "'(' was never closed" in msg:
+            return "Une parenthèse ouverte n'est jamais fermée."
+        return "Python ne comprend pas cette ligne : vérifie les parenthèses, les deux-points « : », les guillemets et l'orthographe."
+    if name == "NameError":
+        bad = getattr(e, "name", None) or msg.split("'")[1] if "'" in msg else "?"
+        return ("Python ne connaît pas « %s ». Vérifie l'orthographe (les majuscules comptent !) "
+                "et que la ligne « from turtle import * » est bien en haut. Si c'est une fonction à toi, "
+                "elle doit être définie avec def AVANT d'être utilisée." % bad)
+    if name == "TurtleGraphicsError":
+        return msg
+    if name == "TypeError":
+        return "Une fonction n'a pas reçu ce qu'elle attendait : vérifie le nombre et le type des valeurs entre parenthèses. (" + msg + ")"
+    if name == "ZeroDivisionError":
+        return "Division par zéro !"
+    if name == "RecursionError":
+        return "Ta fonction s'appelle elle-même sans jamais s'arrêter (ou trop de fois). Baisse le niveau !"
+    if name == "RuntimeError" and "Trop de tracés" in msg:
+        return msg
+    if name == "AssertionError":
+        return "Un test assert a échoué : ta fonction ne renvoie pas la valeur attendue (ou renvoie None : as-tu oublié return ?)."
+    if name == "AttributeError":
+        return "Cette commande n'existe pas (ou pas sous ce nom) : " + msg
+    if name == "ValueError":
+        return "Une valeur n'est pas correcte : " + msg
+    if name == "ModuleNotFoundError":
+        return "Ce module n'est pas disponible dans la page. Ici, utilise turtle, random et math. (" + msg + ")"
+    return msg
+
+
+def _codelab_run(code):
+    sys.modules.pop("turtle", None)
+    buf = io.StringIO()
+    old = sys.stdout, sys.stderr
+    sys.stdout = sys.stderr = buf
+    err = None
+    try:
+        exec(compile(code, _FILE, "exec"), {"__name__": "__main__"})
+    except SystemExit:
+        pass
+    except BaseException as e:
+        try:
+            hint = _hint(e)
+        except Exception:
+            hint = str(e)
+        err = {"type": type(e).__name__, "msg": str(e), "line": _user_line(e), "hint": hint}
+    finally:
+        sys.stdout, sys.stderr = old
+    t = sys.modules.get("turtle")
+    ops = getattr(t, "_ops", []) if t is not None else []
+    out = buf.getvalue()
+    if len(out) > 6000:
+        out = out[:6000] + "\n… (affichage coupé)"
+    return json.dumps({"ops": ops, "out": out, "err": err})
+</script>
+
+<!-- Web Worker : Python tourne à part pour ne jamais bloquer la page -->
+<script type="text/js-worker" id="worker-src">
+let py = null;
+self.onmessage = async (e) => {
+  const m = e.data;
+  if (m.type === 'init') {
+    try {
+      importScripts(m.url + 'pyodide.js');
+      py = await loadPyodide({ indexURL: m.url });
+      py.FS.mkdirTree('/codelab');
+      py.FS.writeFile('/codelab/turtle.py', m.turtle);
+      py.runPython(m.runner);
+      self.postMessage({ type: 'ready' });
+    } catch (err) {
+      self.postMessage({ type: 'loaderror', message: String(err) });
+    }
+  } else if (m.type === 'run') {
+    let json;
+    try {
+      const fn = py.globals.get('_codelab_run');
+      json = fn(m.code);
+      fn.destroy();
+    } catch (err) {
+      json = JSON.stringify({ ops: [], out: '', err: { type: 'Erreur', msg: String(err), line: null, hint: String(err) } });
+    }
+    self.postMessage({ type: 'result', id: m.id, json });
+  }
+};
+</script>
+
+<script>
+(() => {
+'use strict';
+
+const PYODIDE_URL = window.CODELAB_PYODIDE_URL || 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const RUN_TIMEOUT = 15000;
+const KEY = 'nsi1-frozen:';
+const FILE_PREFIX = 'tp-frozen-';
+
+/* ---------- stockage local (protégé) ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(KEY + k); } catch (e) {} }
+};
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function el(tag, cls, html) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ---------- Python (Pyodide dans un worker) ---------- */
+const statusEl = document.getElementById('pystatus');
+function setStatus(state, txt) {
+  statusEl.classList.remove('ok', 'ko');
+  if (state) statusEl.classList.add(state);
+  statusEl.querySelector('.txt').textContent = txt;
+}
+
+const Py = {
+  worker: null, ready: false, failed: false, waiting: [], busy: null, seq: 0,
+  start() {
+    this.ready = false; this.failed = false;
+    setStatus('', 'Python se charge…');
+    const src = document.getElementById('worker-src').textContent;
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    try { this.worker = new Worker(url); }
+    catch (e) { this.fail(String(e)); return; }
+    this.worker.onmessage = (e) => this.onMessage(e.data);
+    this.worker.onerror = (e) => { if (!this.ready) this.fail(e.message || 'erreur'); };
+    this.worker.postMessage({
+      type: 'init', url: PYODIDE_URL,
+      turtle: document.getElementById('turtle-src').textContent,
+      runner: document.getElementById('runner-src').textContent
+    });
+  },
+  fail(msg) {
+    this.failed = true;
+    setStatus('ko', 'Python indisponible ici : utilise Spyder');
+    console.warn('Pyodide :', msg);
+    const w = this.waiting.splice(0);
+    w.forEach(j => j.resolve({ loadError: true }));
+  },
+  onMessage(m) {
+    if (m.type === 'ready') {
+      this.ready = true;
+      setStatus('ok', 'Python est prêt');
+      this.next();
+    } else if (m.type === 'loaderror') {
+      this.fail(m.message);
+    } else if (m.type === 'result' && this.busy && this.busy.id === m.id) {
+      clearTimeout(this.busy.timer);
+      const job = this.busy; this.busy = null;
+      let res;
+      try { res = JSON.parse(m.json); } catch (e) { res = { ops: [], out: '', err: { hint: 'Réponse illisible de Python.' } }; }
+      job.resolve(res);
+      this.next();
+    }
+  },
+  run(code) {
+    return new Promise((resolve) => {
+      if (this.failed) { resolve({ loadError: true }); return; }
+      this.waiting.push({ code, resolve });
+      this.next();
+    });
+  },
+  next() {
+    if (!this.ready || this.busy || !this.waiting.length) return;
+    const job = this.waiting.shift();
+    job.id = ++this.seq;
+    job.timer = setTimeout(() => {
+      // Programme trop long : on arrête tout et on relance Python
+      this.worker.terminate();
+      this.busy = null;
+      job.resolve({ ops: [], out: '', err: { line: null, hint: 'Ton programme tourne depuis trop longtemps : il y a sûrement une boucle qui ne s’arrête jamais. Python redémarre…' } });
+      const rest = this.waiting.splice(0);
+      this.start();
+      this.waiting.push(...rest);
+    }, RUN_TIMEOUT);
+    this.busy = job;
+    this.worker.postMessage({ type: 'run', id: job.id, code: job.code });
+  }
+};
+
+/* ---------- Scène : rendu animé des tracés ---------- */
+const VIEW_W = 640, VIEW_H = 480, RES = 1.25;
+// pixels parcourus par image selon speed(1..10) ; speed(0) = instantané
+const PXF = [Infinity, 2, 3, 4, 5, 7, 9, 12, 16, 24, 40];
+const SHAPES = {
+  classic: [[0, 0], [-5, -9], [0, -7], [5, -9]],
+  arrow: [[-10, 0], [10, 0], [0, 10]],
+  triangle: [[10, -5.77], [0, 11.55], [-10, -5.77]],
+  square: [[10, -10], [10, 10], [-10, 10], [-10, -10]],
+  turtle: [[0, 16], [-2, 14], [-1, 10], [-4, 7], [-7, 9], [-9, 8], [-6, 5], [-7, 1], [-5, -3], [-8, -6], [-6, -8], [-4, -5], [0, -7], [4, -5], [6, -8], [8, -6], [5, -3], [7, 1], [6, 5], [9, 8], [7, 9], [4, 7], [1, 10], [2, 14]],
+  circle: Array.from({ length: 20 }, (_, i) => [10 * Math.cos(i * Math.PI / 10), 10 * Math.sin(i * Math.PI / 10)])
+};
+
+class Stage {
+  constructor(host) {
+    this.host = host;
+    this.k = RES;
+    const mk = () => { const c = document.createElement('canvas'); c.width = VIEW_W * RES; c.height = VIEW_H * RES; host.appendChild(c); return c; };
+    this.cBg = mk(); this.cDraw = mk(); this.cCur = mk();
+    this.bg = this.cBg.getContext('2d');
+    this.g = this.cDraw.getContext('2d');
+    this.cur = this.cCur.getContext('2d');
+    this.coords = el('div', 'coords', 'x = 0 · y = 0');
+    host.appendChild(this.coords);
+    this.ph = host.querySelector('.placeholder');
+    host.addEventListener('pointermove', (e) => {
+      const r = host.getBoundingClientRect();
+      const x = Math.round((e.clientX - r.left) / r.width * VIEW_W - VIEW_W / 2);
+      const y = Math.round(VIEW_H / 2 - (e.clientY - r.top) / r.height * VIEW_H);
+      this.coords.textContent = 'x = ' + x + ' · y = ' + y;
+    });
+    this.raf = null;
+    this.reset();
+    this.drawCursors();
+  }
+  P(x, y) { return [(x + VIEW_W / 2) * this.k, (VIEW_H / 2 - y) * this.k]; }
+  reset() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = null;
+    this.ops = []; this.i = 0; this.p = 0; this.instant = false;
+    this.turtles = new Map();
+    this.bgColor = 'white';
+    this.paintBg();
+    this.g.clearRect(0, 0, this.cDraw.width, this.cDraw.height);
+    this.cur.clearRect(0, 0, this.cCur.width, this.cCur.height);
+  }
+  paintBg() {
+    this.bg.fillStyle = this.bgColor;
+    this.bg.fillRect(0, 0, this.cBg.width, this.cBg.height);
+  }
+  T(id) {
+    if (!this.turtles.has(id)) this.turtles.set(id, { x: 0, y: 0, h: 0, visible: true, shape: 'classic', pc: 'black', fc: 'black', speed: 3 });
+    return this.turtles.get(id);
+  }
+  play(ops, onDone) {
+    this.reset();
+    this.ph.style.display = 'none';
+    this.ops = ops; this.onDone = onDone;
+    this.step();
+  }
+  finish() { this.instant = true; }
+  get playing() { return this.raf !== null; }
+  seg(op, p0, p1) {
+    const [x1, y1, x2, y2] = op.a;
+    const a = this.P(x1 + (x2 - x1) * p0, y1 + (y2 - y1) * p0);
+    const b = this.P(x1 + (x2 - x1) * p1, y1 + (y2 - y1) * p1);
+    const g = this.g;
+    g.strokeStyle = op.c; g.lineWidth = Math.max(op.w, 0.6) * this.k;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+  }
+  shapePoly(t) {
+    const pts = SHAPES[t.shape] || SHAPES.classic;
+    const h = t.h * Math.PI / 180, e0 = Math.cos(h), e1 = Math.sin(h);
+    return pts.map(([x, y]) => this.P(t.x + e1 * x + e0 * y, t.y - e0 * x + e1 * y));
+  }
+  drawShape(ctx, t) {
+    const poly = this.shapePoly(t);
+    ctx.beginPath();
+    poly.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = t.fc; ctx.fill();
+    ctx.lineWidth = 1 * this.k; ctx.strokeStyle = t.pc; ctx.stroke();
+  }
+  drawCursors() {
+    const c = this.cur;
+    c.clearRect(0, 0, this.cCur.width, this.cCur.height);
+    if (this.turtles.size === 0 && !this.ops.length) {
+      this.drawShape(c, { x: 0, y: 0, h: 0, shape: 'classic', pc: 'black', fc: 'black' });
+      return;
+    }
+    for (const t of this.turtles.values()) if (t.visible) this.drawShape(c, t);
+  }
+  apply(op) {
+    const g = this.g;
+    switch (op.t) {
+      case 'new': this.turtles.set(op.id, { x: 0, y: 0, h: 0, visible: op.v, shape: op.s || 'classic', pc: 'black', fc: 'black', speed: 3 }); break;
+      case 'T': this.T(op.id).h = op.h; break;
+      case 'P': { const t = this.T(op.id); t.pc = op.pc; t.fc = op.fc; break; }
+      case 'S': this.T(op.id).speed = op.v; break;
+      case 'V': this.T(op.id).visible = op.v; break;
+      case 'SH': this.T(op.id).shape = op.s; break;
+      case 'B': this.bgColor = op.c; this.paintBg(); break;
+      case 'TR': this.instant = (op.n === 0); break;
+      case 'C': g.clearRect(0, 0, this.cDraw.width, this.cDraw.height); break;
+      case 'ST': this.drawShape(g, this.T(op.id)); break;
+      case 'F': {
+        g.beginPath();
+        op.pts.forEach(([x, y], i) => { const [px, py] = this.P(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+        g.closePath();
+        g.fillStyle = op.c; g.fill('evenodd');
+        op.segs.forEach(s => this.seg(s, 0, 1));
+        break;
+      }
+      case 'D': {
+        const [px, py] = this.P(op.x, op.y);
+        g.beginPath(); g.arc(px, py, op.r / 2 * this.k, 0, Math.PI * 2);
+        g.fillStyle = op.c; g.fill();
+        break;
+      }
+      case 'W': {
+        const [px, py] = this.P(op.x, op.y);
+        const [fam, size, style] = op.f;
+        const st = String(style).toLowerCase();
+        g.font = (st.includes('italic') ? 'italic ' : '') + (st.includes('bold') ? 'bold ' : '') + (size * 1.333 * this.k) + 'px "' + fam + '", Arial, sans-serif';
+        g.textAlign = op.al === 'center' ? 'center' : (op.al === 'right' ? 'right' : 'left');
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = op.c;
+        g.fillText(op.s, px, py);
+        break;
+      }
+    }
+  }
+  step() {
+    let budget = 1, n = 0;
+    while (this.i < this.ops.length && n < 6000) {
+      const op = this.ops[this.i];
+      if (op.t === 'L' || op.t === 'M') {
+        const t = this.T(op.id);
+        const [x1, y1, x2, y2] = op.a;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const pxf = this.instant ? Infinity : PXF[t.speed] ?? 9;
+        if (len === 0) { this.i++; n++; continue; }
+        const cost = (1 - this.p) * len / pxf;
+        if (cost <= budget) {
+          budget -= cost;
+          if (op.t === 'L') this.seg(op, this.p, 1);
+          t.x = x2; t.y = y2; this.p = 0; this.i++; n++;
+        } else {
+          const np = this.p + budget * pxf / len;
+          if (op.t === 'L') this.seg(op, this.p, np);
+          t.x = x1 + (x2 - x1) * np; t.y = y1 + (y2 - y1) * np;
+          this.p = np;
+          break;
+        }
+      } else {
+        this.apply(op); this.i++; n++;
+      }
+    }
+    this.drawCursors();
+    if (this.i < this.ops.length) {
+      this.raf = requestAnimationFrame(() => this.step());
+    } else {
+      this.raf = null;
+      if (this.onDone) { const f = this.onDone; this.onDone = null; f(); }
+    }
+  }
+  toPNG() {
+    const c = document.createElement('canvas');
+    c.width = this.cDraw.width; c.height = this.cDraw.height;
+    const x = c.getContext('2d');
+    x.fillStyle = this.bgColor; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(this.cDraw, 0, 0);
+    return c.toDataURL('image/png');
+  }
+}
+
+/* ---------- Éditeur + atelier ---------- */
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove();
+    return ok;
+  }
+}
+
+function insertText(ta, text) {
+  ta.focus();
+  let ok = false;
+  try { ok = document.execCommand('insertText', false, text); } catch (e) {}
+  if (!ok) {
+    ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+    ta.dispatchEvent(new Event('input'));
+  }
+}
+
+class Lab {
+  constructor(node) {
+    this.node = node;
+    this.id = node.dataset.id;
+    const starterEl = node.querySelector('textarea.starter');
+    this.starter = starterEl.value.replace(/^\n+/, '').replace(/\s+$/, '') + '\n';
+    starterEl.remove();
+
+    const left = el('div', 'editor-col');
+    const right = el('div', 'stage-col');
+    node.append(left, right);
+
+    const bar = el('div', 'toolbar');
+    this.bRun = el('button', 'btn run', '▶ Exécuter');
+    this.bReset = el('button', 'btn', '↺ Départ');
+    this.bCopy = el('button', 'btn', '⧉ Copier pour Spyder');
+    this.bSave = el('button', 'btn', '⬇ Télécharger .py');
+    this.bLoad = el('button', 'btn', '⬆ Importer .py');
+    [this.bRun, this.bReset, this.bCopy, this.bSave, this.bLoad].forEach(b => { b.type = 'button'; bar.appendChild(b); });
+    this.bSave.title = 'Enregistrer ton programme dans un fichier .py';
+    this.bLoad.title = 'Ouvrir un fichier .py dans cet éditeur';
+    this.fileIn = document.createElement('input');
+    this.fileIn.type = 'file';
+    this.fileIn.accept = '.py,.txt,text/x-python,text/plain';
+    this.fileIn.hidden = true;
+    bar.appendChild(this.fileIn);
+    this.bReset.title = 'Remettre le code de départ';
+    this.bCopy.title = 'Copier le code pour le coller dans Spyder';
+    left.appendChild(bar);
+
+    const ed = el('div', 'editor');
+    ed.style.setProperty('--h', (node.dataset.h || 300) + 'px');
+    this.gutter = el('div', 'gutter');
+    this.gutter.setAttribute('aria-hidden', 'true');
+    this.ta = document.createElement('textarea');
+    this.ta.spellcheck = false;
+    this.ta.setAttribute('autocapitalize', 'off');
+    this.ta.setAttribute('autocomplete', 'off');
+    this.ta.setAttribute('autocorrect', 'off');
+    this.ta.setAttribute('aria-label', 'Code Python de l’exercice');
+    ed.append(this.gutter, this.ta);
+    left.appendChild(ed);
+    left.appendChild(el('p', 'hint-keys', '<code>Ctrl</code>+<code>Entrée</code> pour exécuter · <code>Tab</code> pour décaler de 4 espaces'));
+    this.console = el('div', 'console');
+    this.console.setAttribute('aria-live', 'polite');
+    left.appendChild(this.console);
+
+    const host = el('div', 'stage');
+    host.appendChild(el('div', 'placeholder', 'Clique sur ▶ Exécuter<br>pour réveiller la tortue 🐢'));
+    right.appendChild(host);
+    this.host = host;
+    this.stage = null;   // créée au premier lancement (économise la mémoire)
+    const tools = el('div', 'stage-tools');
+    this.bFinish = el('button', 'btn', '⏩ Finir le dessin');
+    this.bImg = el('button', 'btn', '⬇ Image');
+    [this.bFinish, this.bImg].forEach(b => { b.type = 'button'; tools.appendChild(b); });
+    this.bFinish.disabled = true;
+    right.appendChild(tools);
+
+    this.badLine = null;
+    this.ta.value = store.get('code:' + this.id) ?? this.starter;
+    this.updateGutter();
+
+    let saveT = null;
+    this.ta.addEventListener('input', () => {
+      this.badLine = null;
+      this.updateGutter();
+      clearTimeout(saveT);
+      saveT = setTimeout(() => {
+        if (this.ta.value === this.starter) store.del('code:' + this.id);
+        else store.set('code:' + this.id, this.ta.value);
+      }, 300);
+    });
+    this.ta.addEventListener('scroll', () => { this.gutter.scrollTop = this.ta.scrollTop; });
+    this.ta.addEventListener('keydown', (e) => this.onKey(e));
+    this.bRun.addEventListener('click', () => this.run());
+    this.bReset.addEventListener('click', () => {
+      if (this.ta.value !== this.starter && !confirmReset()) return;
+      this.ta.value = this.starter;
+      store.del('code:' + this.id);
+      this.badLine = null;
+      this.updateGutter();
+      this.showConsole(null);
+      toast('Code de départ remis');
+    });
+    this.bCopy.addEventListener('click', async () => {
+      let code = this.ta.value.replace(/\s+$/, '') + '\n';
+      if (!/^\s*(turtle\.)?(done|mainloop|exitonclick)\s*\(/m.test(code)) code += '\ndone()\n';
+      toast(await copyText(code) ? 'Code copié : colle-le dans Spyder (Ctrl+V)' : 'Copie impossible : sélectionne le code à la main');
+    });
+    this.bSave.addEventListener('click', () => {
+      let code = this.ta.value.replace(/\s+$/, '') + '\n';
+      if (!/^\s*(turtle\.)?(done|mainloop|exitonclick)\s*\(/m.test(code) && /turtle/.test(code)) code += '\ndone()\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([code], { type: 'text/x-python;charset=utf-8' }));
+      a.download = FILE_PREFIX + this.id + '.py';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('Fichier ' + a.download + ' téléchargé');
+    });
+    this.bLoad.addEventListener('click', () => this.fileIn.click());
+    this.fileIn.addEventListener('change', () => {
+      const f = this.fileIn.files && this.fileIn.files[0];
+      if (!f) return;
+      if (f.size > 200000) { toast('Fichier trop gros pour un programme Python'); this.fileIn.value = ''; return; }
+      const r = new FileReader();
+      r.onload = () => {
+        this.ta.value = String(r.result).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
+        this.ta.dispatchEvent(new Event('input'));
+        this.ta.scrollTop = 0;
+        this.showConsole('info', '📂 Programme importé : ' + esc(f.name) + '. Clique sur ▶ Exécuter pour le lancer.');
+        this.fileIn.value = '';
+      };
+      r.onerror = () => toast('Impossible de lire ce fichier');
+      r.readAsText(f, 'utf-8');
+    });
+    this.bFinish.addEventListener('click', () => { if (this.stage) this.stage.finish(); });
+    this.bImg.addEventListener('click', () => {
+      if (!this.stage) { toast('Exécute d\u2019abord ton programme'); return; }
+      const a = document.createElement('a');
+      a.href = this.stage.toPNG();
+      a.download = 'flocon-' + this.id + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+  updateGutter() {
+    const n = this.ta.value.split('\n').length;
+    let s = '';
+    for (let i = 1; i <= n; i++) s += (i === this.badLine ? '<span class="bad">' + i + '</span>' : i) + '\n';
+    this.gutter.innerHTML = s;
+    this.gutter.scrollTop = this.ta.scrollTop;
+  }
+  onKey(e) {
+    const ta = this.ta;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); this.run(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      if (e.shiftKey) {
+        const m = v.slice(ls).match(/^ {1,4}/);
+        if (m) {
+          ta.setSelectionRange(ls, ls + m[0].length);
+          insertText(ta, '');
+          const ns = Math.max(ls, s - m[0].length);
+          ta.setSelectionRange(ns, Math.max(ns, en - m[0].length));
+        }
+      } else if (s !== en && v.slice(s, en).includes('\n')) {
+        const block = v.slice(ls, en);
+        const indented = block.split('\n').map(l => '    ' + l).join('\n');
+        ta.setSelectionRange(ls, en);
+        insertText(ta, indented);
+        ta.setSelectionRange(ls, ls + indented.length);
+      } else {
+        insertText(ta, '    ');
+      }
+      return;
+    }
+    if (e.key === 'Enter' && !e.shiftKey && !e.altKey) {
+      const v = ta.value, s = ta.selectionStart;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const line = v.slice(ls, s);
+      let ind = (line.match(/^ */) || [''])[0];
+      if (/:\s*(#.*)?$/.test(line)) ind += '    ';
+      e.preventDefault();
+      insertText(ta, '\n' + ind);
+      return;
+    }
+    if (e.key === 'Backspace' && ta.selectionStart === ta.selectionEnd) {
+      const v = ta.value, s = ta.selectionStart;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      const before = v.slice(ls, s);
+      if (before.length > 0 && /^ +$/.test(before)) {
+        const del = before.length % 4 === 0 ? 4 : before.length % 4;
+        e.preventDefault();
+        ta.setSelectionRange(s - del, s);
+        insertText(ta, '');
+      }
+    }
+  }
+  showConsole(kind, html) {
+    this.console.className = 'console' + (kind ? ' ' + kind : '');
+    this.console.innerHTML = html || '';
+  }
+  async run() {
+    if (this.running) return;
+    this.running = true;
+    this.bRun.disabled = true;
+    this.badLine = null; this.updateGutter();
+    if (!Py.ready && !Py.failed) this.showConsole('info', '⏳ Python se charge (la première fois, ça peut prendre une dizaine de secondes)…');
+    const res = await Py.run(this.ta.value);
+    this.running = false;
+    this.bRun.disabled = false;
+    if (res.loadError) {
+      this.showConsole('err', '<b>Python n’a pas pu se charger dans la page</b> (réseau bloqué ?).\nClique sur ⧉ Copier pour Spyder et lance ton programme dans Spyder.');
+      return;
+    }
+    const parts = [];
+    if (res.out) parts.push(esc(res.out.replace(/\s+$/, '')));
+    if (res.err) {
+      const where = res.err.line ? 'Ligne ' + res.err.line + ' : ' : '';
+      const tech = res.err.type ? '\n<small>(' + esc(res.err.type + (res.err.msg && res.err.msg !== res.err.hint ? ' : ' + res.err.msg : '')) + ')</small>' : '';
+      this.showConsole('err', (parts.length ? parts.join('') + '\n\n' : '') + '<b>🐞 ' + esc(where) + '</b>' + esc(res.err.hint || res.err.msg || 'Erreur') + tech);
+      if (res.err.line) { this.badLine = res.err.line; this.updateGutter(); }
+    } else if (parts.length) {
+      this.showConsole('out', parts.join(''));
+    } else if (!res.ops.some(o => 'LMFDW'.includes(o.t))) {
+      this.showConsole('info', /turtle/.test(this.ta.value) ? 'Le programme s\u2019est exécuté, mais la tortue n\u2019a rien dessiné : écris des instructions comme forward(100) !' : 'La tortue n\u2019a rien dessiné. As-tu bien écrit « from turtle import * » en haut ?');
+    } else {
+      this.showConsole(null);
+    }
+    this.bFinish.disabled = false;
+    if (!this.stage) this.stage = new Stage(this.host);
+    this.stage.play(res.ops, () => { this.bFinish.disabled = true; });
+  }
+}
+
+let lastConfirm = 0;
+function confirmReset() {
+  // double clic en moins de 3 s pour confirmer (évite les boîtes de dialogue)
+  const now = Date.now();
+  if (now - lastConfirm < 3000) { lastConfirm = 0; return true; }
+  lastConfirm = now;
+  toast('Clique encore une fois sur ↺ Départ pour effacer ton code');
+  return false;
+}
+
+/* ---------- Progression ---------- */
+function initProgress() {
+  const boxes = [...document.querySelectorAll('.done-check input')];
+  const links = document.querySelectorAll('.level-shortcuts a[data-step]');
+  const refresh = () => {
+    const n = boxes.filter(b => b.checked).length;
+    document.getElementById('progtxt').textContent = n + ' / ' + boxes.length + ' étapes';
+    document.getElementById('progbar').style.width = (100 * n / boxes.length) + '%';
+    links.forEach(a => {
+      const b = boxes.find(x => x.dataset.step === a.dataset.step);
+      a.classList.toggle('done', !!(b && b.checked));
+    });
+  };
+  boxes.forEach(b => {
+    b.checked = store.get('step:' + b.dataset.step) === '1';
+    b.addEventListener('change', () => {
+      store.set('step:' + b.dataset.step, b.checked ? '1' : '0');
+      refresh();
+      if (b.checked) toast('Bravo ! ✨');
+    });
+  });
+  document.querySelectorAll('#bilan input').forEach(b => {
+    b.checked = store.get('skill:' + b.dataset.skill) === '1';
+    b.addEventListener('change', () => store.set('skill:' + b.dataset.skill, b.checked ? '1' : '0'));
+  });
+  refresh();
+}
+
+/* ---------- Indices progressifs ---------- */
+function initHints() {
+  document.querySelectorAll('.hints').forEach(box => {
+    const id = box.dataset.id;
+    const items = [...box.querySelectorAll('.hint')];
+    const btn = el('button', 'btn hint-btn');
+    btn.type = 'button';
+    box.appendChild(btn);
+    let n = 0, armed = false;
+    const label = () => {
+      if (n < items.length - 1) return '💡 Indice ' + (n + 1) + ' / ' + (items.length - 1);
+      return armed ? '👀 Sûr·e ? Clique encore pour voir la solution' : '👀 Voir la solution';
+    };
+    const render = () => {
+      items.forEach((h, i) => { h.hidden = i >= n; });
+      btn.hidden = n >= items.length;
+      btn.classList.toggle('sol-btn', n === items.length - 1);
+      btn.textContent = label();
+    };
+    btn.addEventListener('click', () => {
+      if (n === items.length - 1 && !armed) { armed = true; render(); return; }
+      n++; armed = false;
+      store.set('hint:' + id, String(n));
+      render();
+      items[n - 1].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    n = Math.min(parseInt(store.get('hint:' + id) || '0', 10) || 0, items.length);
+    render();
+  });
+}
+
+document.querySelectorAll('.lab').forEach(n => new Lab(n));
+initHints();
+initProgress();
+Py.start();
+})();
+</script>
+</body>
+</html>
