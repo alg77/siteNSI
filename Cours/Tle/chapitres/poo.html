@@ -1,1051 +1,997 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POO — NSI Bac</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Programmation orientée objet · Terminale NSI</title>
+  <meta name="theme-color" content="#fdeef1">
+<link rel="stylesheet" href="../css/style.css">
   <style>
-    /* ── Compléments propres à cette page ─────────────────────────── */
+    /* ===== Compléments propres à ce chapitre (bac à sable SQL, schémas) ===== */
+    .sqlx-schema{font-family:'JetBrains Mono',monospace;font-size:.92rem;line-height:1.9;padding:.9rem 1.1rem;border-radius:10px;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.25);margin:1rem 0;overflow-x:auto}
+    .sqlx-schema b{font-weight:700}
+    .sqlx-schema u{text-decoration-thickness:2px;text-underline-offset:3px}
+    .sqlx-schema .fk{color:#e8913a;font-weight:700}
+    .sqlx-schema .theme{display:block;font-family:Inter,Arial,sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-top:.4rem}
+    .sqlx-box{margin:1rem 0 1.4rem;border:1px solid rgba(127,127,127,.3);border-radius:12px;overflow:hidden;background:rgba(127,127,127,.05)}
+    .sqlx-box .sqlx-label{font-family:'JetBrains Mono',monospace;font-size:.75rem;padding:.35rem .8rem;background:rgba(79,124,255,.12);border-bottom:1px solid rgba(127,127,127,.25);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+    .sqlx-box textarea{display:block;width:100%;box-sizing:border-box;min-height:5.2rem;resize:vertical;border:0;padding:.8rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;line-height:1.5;background:transparent;color:inherit;outline:none;tab-size:2}
+    .sqlx-actions{display:flex;gap:.5rem;flex-wrap:wrap;padding:.5rem .8rem;border-top:1px solid rgba(127,127,127,.2)}
+    .sqlx-actions button{font-family:Inter,Arial,sans-serif;font-size:.82rem;font-weight:600;padding:.35rem .8rem;border-radius:8px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.1);color:inherit;cursor:pointer}
+    .sqlx-actions button:hover{background:rgba(79,124,255,.18)}
+    .sqlx-actions .sqlx-run{background:rgba(79,124,255,.85);border-color:transparent;color:#fff}
+    .sqlx-actions .sqlx-check{background:rgba(46,170,100,.85);border-color:transparent;color:#fff}
+    .sqlx-out{padding:0 .8rem;max-height:340px;overflow:auto}
+    .sqlx-out:empty{display:none}
+    .sqlx-out table{margin:.6rem 0;font-size:.85rem}
+    .sqlx-out td.null{opacity:.55;font-style:italic}
+    .sqlx-msg{margin:.6rem 0;padding:.5rem .8rem;border-radius:8px;font-size:.88rem}
+    .sqlx-ok{background:rgba(46,170,100,.15);border-left:4px solid #2eaa64}
+    .sqlx-err{background:rgba(230,70,70,.13);border-left:4px solid #e64646}
+    .sqlx-info{background:rgba(79,124,255,.12);border-left:4px solid #4f7cff}
+    .sqlx-q{margin:1.2rem 0 .3rem;font-weight:600}
+    .sqlx-q .num{display:inline-block;min-width:2.2rem;font-family:'JetBrains Mono',monospace;color:#4f7cff}
+    .sqlx-status{font-size:.82rem;opacity:.8}
+    .sqlx-tools{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
+    .exercise-level.level-moyen{background:rgba(232,145,58,.18);color:#e8913a}
+    .hp-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .45rem;border-radius:6px;background:rgba(155,89,182,.18);color:#9b59b6;vertical-align:middle;margin-left:.3rem}
+    details.sqlx-more{margin:1rem 0;border:1px dashed rgba(155,89,182,.5);border-radius:10px;padding:.6rem 1rem}
+    details.sqlx-more summary{cursor:pointer;font-weight:700}
 
-    /* Blocs ✓ / ✗ côte à côte */
-    .compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: .6rem;
-      margin: .8rem 0;
-    }
-    @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
-
-    .compare-block { border-radius: 6px; overflow: hidden; border: 1px solid; }
-    .compare-block.good { border-color: #b2dfc0; }
-    .compare-block.bad  { border-color: #ffc9c9; }
-    .compare-head {
-      padding: .28rem .75rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .68rem; font-weight: 700;
-      letter-spacing: .07em; text-transform: uppercase;
-    }
-    .good .compare-head { background: #d3f9d8; color: #2f9e44; border-bottom: 1px solid #b2dfc0; }
-    .bad  .compare-head { background: #ffe3e3; color: #c92a2a; border-bottom: 1px solid #ffc9c9; }
-    .compare-block pre  { margin: 0; border-radius: 0; border: none; }
-    .good pre { background: #f0faf2 !important; }
-    .bad  pre { background: #fff5f5 !important; }
-
-    /* Token ✗ / ✓ inline dans le code */
-    .err { background: #ffebe9; color: #cf222e; border-radius: 2px; padding: 0 2px; text-decoration: underline wavy #cf222e; }
-    .fix { background: #dafbe1; color: #1a7f37; border-radius: 2px; padding: 0 2px; }
-
-    /* Annotation inline dans les blocs de code */
-    .ann {
-      display: inline-block;
-      background: #fff9db; border: 1px solid #ffe066;
-      border-radius: 3px;
-      font-family: 'Syne', sans-serif;
-      font-size: .7rem; font-style: normal;
-      color: #805700; padding: 0 5px;
-      margin-left: .3rem; vertical-align: middle;
-    }
-
-    /* Carte piège */
-    .piege-card {
-      background: #fff5f5; border: 1px solid #ffc9c9;
-      border-radius: 7px; overflow: hidden; margin: .8rem 0;
-    }
-    .piege-head {
-      background: #ffe3e3; border-bottom: 1px solid #ffc9c9;
-      padding: .35rem .9rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .68rem; font-weight: 700; color: #c92a2a;
-      letter-spacing: .08em; text-transform: uppercase;
-    }
-    .piege-body { padding: .65rem .9rem; font-size: .88rem; }
-    .piege-body p { margin-bottom: .35rem; }
-
-    /* Règle dorée */
-    .regle {
-      background: #fff9db; border: 1px solid #ffe066;
-      border-radius: 6px; padding: .6rem .9rem;
-      margin: .8rem 0; font-size: .88rem; color: #5c3d00;
-    }
-    .regle strong { color: #e67700; }
-
-    /* Récap 4 cellules */
-    .recap-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: .6rem; margin: .8rem 0;
-    }
-    .recap-cell {
-      background: #f8f9fa; border: 1px solid #dee2e6;
-      border-radius: 7px; padding: .65rem .85rem;
-    }
-    .recap-cell .rc-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .62rem; color: #6c757d;
-      text-transform: uppercase; letter-spacing: .07em; margin-bottom: .2rem;
-    }
-    .recap-cell .rc-val { font-family: 'JetBrains Mono', monospace; font-size: .82rem; font-weight: 600; }
-    .recap-cell .rc-sub { font-size: .75rem; color: #6c757d; margin-top: .15rem; }
-
-    /* Étapes numérotées */
-    .steps { margin: .8rem 0; }
-    .step  { display: flex; gap: .85rem; margin-bottom: .65rem; align-items: flex-start; }
-    .step-num {
-      flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%;
-      background: var(--text, #1a1a2e); color: white;
-      font-family: 'JetBrains Mono', monospace; font-size: .7rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; margin-top: .2rem;
-    }
-    .step-content { flex: 1; font-size: .9rem; }
-    .step-content strong { display: block; margin-bottom: .1rem; }
-
-    /* Tableau ✓/✗ compact des pièges */
-    .piege-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin: .8rem 0; }
-    .piege-table th {
-      background: #f1f3f5; border: 1px solid #dee2e6;
-      padding: .4rem .7rem; text-align: left;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d;
-    }
-    .piege-table td { border: 1px solid #dee2e6; padding: .38rem .7rem; vertical-align: top; }
-    .piege-table tr:nth-child(even) td { background: #f8f9fa; }
-    .piege-table code { font-size: .8em; }
-
-    /* QCM intégré */
-    .qcm-wrap { margin-top: 1.5rem; }
-    .qcm-controls {
-      display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem;
-    }
-    .qcm-ctrl-label { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: #6c757d; }
-    .btn-qcount {
-      font-family: 'JetBrains Mono', monospace; font-size: .74rem;
-      padding: .28rem .85rem; border-radius: 20px; border: 1.5px solid #dee2e6;
-      background: white; color: #6c757d; cursor: pointer; transition: all .15s;
-    }
-    .btn-qcount.sel, .btn-qcount:hover { border-color: #0c8599; color: #0c8599; background: #e3fafc; }
-    .btn-launch {
-      font-family: 'JetBrains Mono', monospace; font-size: .76rem; font-weight: 700;
-      padding: .35rem 1.2rem; border-radius: 6px; border: none;
-      background: #0c8599; color: white; cursor: pointer; letter-spacing: .05em;
-      transition: background .15s; margin-left: auto;
-    }
-    .btn-launch:hover { background: #0a6b80; }
-    .qcm-prog-wrap { margin-bottom: .7rem; display: none; }
-    .qcm-prog-row { display: flex; justify-content: space-between; margin-bottom: .2rem; }
-    .qcm-prog-txt { font-family: 'JetBrains Mono', monospace; font-size: .67rem; color: #6c757d; }
-    .qcm-track { height: 4px; background: #f1f3f5; border-radius: 2px; overflow: hidden; }
-    .qcm-fill  { height: 100%; background: #0c8599; border-radius: 2px; transition: width .3s; width: 0; }
-    .q-card { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; margin-bottom: .9rem; }
-    .q-head { display: flex; align-items: center; gap: .6rem; padding: .5rem 1rem; border-bottom: 1px solid #dee2e6; background: #f1f3f5; }
-    .q-num { font-family: 'JetBrains Mono', monospace; font-size: .63rem; color: #6c757d; }
-    .q-theme-tag { font-family: 'JetBrains Mono', monospace; font-size: .6rem; padding: 1px 7px; border-radius: 10px; border: 1px solid; }
-    .tt-classe  { border-color: #a5c8f0; color: #1971c2; background: #e8f3ff; }
-    .tt-init    { border-color: #a3d9b1; color: #2f9e44; background: #ebfbee; }
-    .tt-methods { border-color: #ffd8a8; color: #e67700; background: #fff4e6; }
-    .tt-lists   { border-color: #ffc9c9; color: #c92a2a; background: #fff5f5; }
-    .tt-inherit { border-color: #99e9f2; color: #0c8599; background: #e3fafc; }
-    .q-body { padding: .8rem 1rem; }
-    .q-text { font-size: .9rem; font-weight: 600; margin-bottom: .6rem; }
-    pre.q-code {
-      background: #f6f8fa; border: 1px solid #dee2e6; border-radius: 5px;
-      padding: .5rem .8rem; margin: .35rem 0 .65rem;
-      font-family: 'JetBrains Mono', monospace; font-size: .76rem; line-height: 1.6;
-      color: #24292f; overflow-x: auto;
-    }
-    .q-options { display: flex; flex-direction: column; gap: .35rem; }
-    .q-opt {
-      display: flex; align-items: flex-start; gap: .6rem;
-      padding: .42rem .75rem; border-radius: 5px; border: 1.5px solid #dee2e6;
-      cursor: pointer; font-size: .86rem; background: white; transition: all .15s; user-select: none;
-    }
-    .q-opt:hover:not(.locked) { border-color: #0c8599; background: #e3fafc; }
-    .q-opt-letter { font-family: 'JetBrains Mono', monospace; font-size: .68rem; font-weight: 700; min-width: 1.1rem; color: #6c757d; padding-top: .05rem; }
-    .q-opt.correct { border-color: #b2dfc0; background: #f0faf2; }
-    .q-opt.wrong   { border-color: #ffc9c9; background: #fff5f5; }
-    .q-opt.correct .q-opt-letter { color: #2f9e44; }
-    .q-opt.wrong   .q-opt-letter { color: #c92a2a; }
-    .q-expl { display: none; margin-top: .6rem; background: #fff9db; border: 1px solid #ffe066; border-radius: 5px; padding: .5rem .8rem; font-size: .81rem; color: #5c3d00; }
-    .q-expl.show { display: block; }
-    .q-expl strong { color: #e67700; }
-    .qcm-result { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 1.3rem; text-align: center; display: none; margin-top: 1rem; }
-    .qcm-score { font-size: 2.4rem; font-weight: 800; color: #0c8599; line-height: 1; margin-bottom: .2rem; }
-    .qcm-pct   { color: #6c757d; font-size: .83rem; margin-bottom: .7rem; }
-    .qcm-msg   { font-weight: 700; font-size: .92rem; margin-bottom: .9rem; }
-    .qcm-sbar-wrap { background: #f1f3f5; border-radius: 4px; height: 7px; overflow: hidden; margin: .5rem 0 .9rem; }
-    .qcm-sbar { height: 100%; border-radius: 4px; background: #0c8599; transition: width .8s ease; }
-    .qcm-btns { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
-    .btn-retry { font-family: 'JetBrains Mono', monospace; font-size: .73rem; font-weight: 700; padding: .35rem 1.1rem; border-radius: 5px; border: none; cursor: pointer; letter-spacing: .04em; transition: background .15s; }
-    .btn-retry.primary { background: #0c8599; color: white; }
-    .btn-retry.primary:hover { background: #0a6b80; }
-    .btn-retry.secondary { background: #f1f3f5; color: #1a1a2e; border: 1px solid #dee2e6; }
-    .btn-retry.secondary:hover { background: #dee2e6; }
-
-    /* Coloration syntaxique (utilisée dans les pre de CETTE page) */
-    .kw  { color: #cf222e; font-weight: 600; }
-    .fn  { color: #6639ba; }
-    .cl  { color: #0550ae; font-weight: 600; }
-    .sf  { color: #953800; }
-    .st  { color: #0a3069; }
-    .cm  { color: #6e7781; font-style: italic; }
-    .nb  { color: #0550ae; }
-    .op  { color: #cf222e; }
-    .dec { color: #6639ba; font-style: italic; }
-  </style>
+    /* ===== Bandeau du sommaire (comme le cours de Première) ===== */
+    .chapter-layout{grid-template-columns:minmax(0,1fr)!important;max-width:1000px}
+    .toc-band{position:sticky;top:8px;z-index:100;height:auto!important;align-items:center;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:0 0 18px;padding:7px 8px;border:1px solid #eadfe5;border-radius:16px;background:#fffaf8f2;backdrop-filter:blur(6px);box-shadow:0 6px 18px #966e7d10;font-size:13px;font-weight:600}
+    .toc-band a{flex-shrink:0;white-space:nowrap;padding:5px 10px;border-radius:9px;border:1px solid transparent;color:#6d5d68;text-decoration:none}
+    .toc-band a:hover{background:#faedf2;border-color:#ecd3de;color:#94516f;text-decoration:none}
+    .chapter-content>section{scroll-margin-top:70px}
+    .header-cta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+    @media(max-width:900px){.toc-band{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}}
+    @media(max-width:640px){.toc-band{top:0;border-radius:0 0 14px 14px}}
+    /* ===== Requêtes du cours : blocs sombres (comme en Première et dans le QCM) ===== */
+    .chapter-content pre:not(.qcm-code){background:#2e2533!important;border:1px solid #463a4c!important;border-radius:14px;box-shadow:0 8px 20px #4a2c4012}
+    .chapter-content pre:not(.qcm-code) code{color:#f3eaf0!important;background:none!important;border:0!important}
+    .chapter-content pre .kw{color:#d9b8ff}.chapter-content pre .fn{color:#9cc8f2}.chapter-content pre .st{color:#b5e2c2}.chapter-content pre .nb{color:#f6c28f}.chapter-content pre .cm{color:#9d8ca0;font-style:italic}.chapter-content pre .str{color:#b5e2c2}.chapter-content pre .num{color:#f6c28f}
+    .sqlx-box{border-color:#463a4c!important}
+    .sqlx-box .sqlx-label{background:#3a2f40!important;border-color:#4b3e51!important;color:#e7d7ea!important}
+    .sqlx-box textarea{background:#2e2533!important;color:#f3eaf0!important;caret-color:#f2a7c0}
+    .sqlx-box textarea:focus-visible{outline:2px solid #f2a7c0!important;outline-offset:-2px}
+    .sqlx-actions{background:#fbf6f9}
+    .sqlx-out{background:#fffefd}
+    /* ===== Lien vers la fiche résumé ===== */
+    .fiche-link{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin:1.2rem 0 0;padding:1rem 1.2rem;border:1px solid #e6d7e6;border-radius:16px;background:linear-gradient(120deg,#faf0f5,#f1eef8)}
+    .fiche-link p{margin:0}
+    /* ===== Bilan d'autoévaluation (même grille que le livret) ===== */
+    .bilan{border-top:3px solid #dfa6bd!important;background:linear-gradient(115deg,#fff4f7,#f7f1fb)!important}
+    .selfassess{display:table!important;width:100%;margin:16px 0;font-size:14px;border-collapse:collapse}
+    .selfassess th:not(:first-child),.selfassess td:not(:first-child){text-align:center;width:92px}
+    .selfassess td:first-child{font-family:inherit!important;color:#47384c!important}
+    .selfassess .ref{display:block;margin-top:2px;font-size:12px;color:#6d5d68}
+    .selfassess .plus{display:block;margin-top:2px;font-size:12px;color:#705689;font-style:italic}
+    .selfassess input[type="radio"]{width:18px;height:18px;accent-color:#94516f;cursor:pointer}
+    .selfassess tr.done td:first-child{color:#6d5d68!important}
+    .prio{width:100%;min-height:70px;margin-top:6px;padding:10px 12px;border:1px solid #eadfe5;border-radius:10px;font:inherit;font-size:14px;background:#fffefd}
+    .checklist-reset{margin-top:10px;padding:7px 15px;border:1px solid #e7cdd9;border-radius:9px;background:#fff;color:#94516f;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+    /* ===== QCM : requêtes en bloc de code et tables de la base à côté ===== */
+    .q-text .qcm-code{margin:10px 0 4px;padding:12px 16px;border-radius:12px;background:#2e2533;border:1px solid #463a4c;color:#f3eaf0;font-family:var(--font-mono,ui-monospace,monospace);font-size:13px;font-weight:400;line-height:1.6;overflow-x:auto;white-space:pre}
+    .q-text .qcm-code code{font:inherit;color:inherit;background:none;border:0;padding:0}
+    .qcm-code .kw{color:#d9b8ff}.qcm-code .fn{color:#9cc8f2}.qcm-code .st{color:#b5e2c2}.qcm-code .nb{color:#f6c28f}.qcm-code .cm{color:#9d8ca0;font-style:italic}
+    .qcm-duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;margin-top:8px}
+    .qcm-duo.solo{grid-template-columns:minmax(0,1fr)}
+    .qcm-duo .qcm-code{margin:0}
+    .qcm-data{display:flex;flex-wrap:wrap;gap:8px;max-height:330px;overflow:auto;padding:2px}
+    table.qcm-tab{display:table!important;width:auto!important;margin:0!important;border-collapse:collapse;font-size:12px;font-weight:400;background:#fffefd}
+    .qcm-tab caption{caption-side:top;text-align:left;font-weight:700;font-size:12px;color:#705689;padding:0 0 3px}
+    .qcm-tab th,.qcm-tab td{padding:2px 7px!important;border:1px solid #eadfe5!important;font-family:var(--font-mono,ui-monospace,monospace)!important;color:#47384c!important;white-space:nowrap}
+    .qcm-tab th{background:#f3e9f1!important;font-size:11px}
+    .qcm-tab td.null{color:#9d8ca0!important;font-style:italic}
+    @media(max-width:700px){.qcm-duo{grid-template-columns:minmax(0,1fr)}}
+  
+    /* ===== Compléments POO : éditeurs Python (même habillage que le bac à sable SQL) ===== */
+    .pyx textarea{min-height:8rem;tab-size:4;white-space:pre}
+    .pyx .sqlx-out pre{background:#fffefd!important;border:0!important;box-shadow:none!important;color:#47384c;margin:.5rem 0;padding:0;white-space:pre-wrap;font-family:'JetBrains Mono',monospace;font-size:.86rem}
+    .pyx .sqlx-out pre code{color:#47384c!important}
+    .pyx .pyx-check{background:rgba(46,170,100,.85)!important;border-color:transparent!important;color:#fff!important}
+    .chapter-content svg text{font-family:'Open Sans',system-ui,sans-serif}
+    @media(max-width:600px){.selfassess th:not(:first-child),.selfassess td:not(:first-child){width:auto!important;padding:4px 2px!important;font-size:11px}.selfassess{table-layout:fixed}.selfassess th:first-child,.selfassess td:first-child{width:52%}}
+</style></style>
+  <link rel="stylesheet" href="bases-de-donnees-pastel.css">
 </head>
-<body>
-
-<!-- ── NAV (style site existant) ── -->
-<nav>
-  <a href="../index.html" class="nav-brand">NSI<span>.bac</span></a>
-  <div class="nav-links">
-    <a href="../index.html">Accueil</a>
-    <a href="../quiz.html">QCM</a>
-    <a href="../methodes.html">Méthodes</a>
-    <a href="index.html">Chapitres</a>
-  </div>
-  <span class="nav-badge">Terminale — 2026</span>
-  <button class="burger">☰</button>
-</nav>
-
+<body class="database-page">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header><div class="wrap top"><a class="brand" href="../../../index.html"><img src="../../../assets/avatar-nsi-nuit-du-code.png" alt="" width="52" height="52"><span>Maths &amp; informatique<small>Spécialité NSI · Mme L.</small></span></a><nav aria-label="Navigation principale"><a href="../../../index.html">Accueil</a><a href="../../../Cours/index.html" >Cours &amp; TP</a><a href="../../../index.html#team">Projets des élèves</a><a href="../../../../maths-info/index.html">Mathématiques ↗</a></nav></div></header>
 <div class="chapter-layout">
-
-  <!-- ── SOMMAIRE LATÉRAL ── -->
-  <aside class="toc">
-    <h4>📋 Sommaire</h4>
-    <ul>
-      <li><a href="#intro">Introduction</a></li>
-      <li><a href="#classes">Classes &amp; objets</a>
-        <ul>
-          <li><a href="#classe-objet">Moule et instance</a></li>
-          <li><a href="#anatomie">Anatomie d'une classe</a></li>
-          <li><a href="#attribut-classe">Attribut de classe</a></li>
-        </ul>
-      </li>
-      <li><a href="#constructeur">Constructeur __init__</a>
-        <ul>
-          <li><a href="#init-role">Rôle et syntaxe</a></li>
-          <li><a href="#init-pieges">5 pièges classiques</a></li>
-          <li><a href="#init-progressif">Exemples progressifs</a></li>
-        </ul>
-      </li>
-      <li><a href="#methodes">Méthodes</a>
-        <ul>
-          <li><a href="#methodes-types">Accesseurs / Mutateurs</a></li>
-          <li><a href="#attribut-vs-methode">Attribut vs Méthode</a></li>
-          <li><a href="#operateurs">Opérateurs logiques</a></li>
-        </ul>
-      </li>
-      <li><a href="#encapsulation">Encapsulation</a></li>
-      <li><a href="#methodes-spec">Méthodes spéciales</a></li>
-      <li><a href="#listes">Listes d'objets</a></li>
-      <li><a href="#heritage">Héritage &amp; Polymorphisme</a>
-        <ul>
-          <li><a href="#heritage-syntaxe">Syntaxe</a></li>
-          <li><a href="#super">super()</a></li>
-          <li><a href="#polymorphisme">Polymorphisme</a></li>
-          <li><a href="#isinstance">isinstance()</a></li>
-        </ul>
-      </li>
-      <li><a href="#pieges">Carte des pièges</a></li>
-      <li><a href="#exercices">Exercices</a></li>
-      <li><a href="#synthese">Synthèse</a></li>
-      <li><a href="#qcm">QCM</a></li>
-    </ul>
-  </aside>
-
-  <!-- ── CONTENU PRINCIPAL ── -->
-  <main class="chapter-content">
-
-    <!-- En-tête chapitre -->
+  <main id="contenu" class="chapter-content">
+    <nav class="level-shortcuts" aria-label="Navigation du chapitre"><a href="index.html">← Tous les chapitres</a><a href="#exercices">Exercices</a><a href="#tp">TP Pokémon</a><a href="#qcm">QCM</a><a href="https://alg77.github.io/maths-info/campus/poo.html" target="_blank" rel="noopener">🧪 Laboratoire POO</a><a href="fiches/TNSI-S03-POO-Livret.pdf" target="_blank" rel="noopener">📒 Livret</a></nav>
     <div class="chapter-header">
       <div class="chapter-icon">🧩</div>
       <div>
-        <h1>Programmation Orientée Objet</h1>
-        <p style="color:var(--text2);margin:0">Classes · Héritage · Encapsulation · Polymorphisme</p>
+        <p class="eyebrow">Spécialité NSI · Terminale · S03</p>
+        <h1>Programmation orientée objet</h1>
+        <p style="color:var(--text2);margin:0">Classes, attributs, méthodes, objets · interface et implémentation · paradigmes</p>
         <div class="chapter-meta" style="margin-top:.75rem">
           <span class="chapter-badge badge-blue">Classes</span>
-          <span class="chapter-badge badge-green">Héritage</span>
-          <span class="chapter-badge badge-orange">Encapsulation</span>
-          <span class="chapter-badge badge-purple">Polymorphisme</span>
+          <span class="chapter-badge badge-green">Objets</span>
+          <span class="chapter-badge badge-orange">Interface</span>
         </div>
+        <div class="header-cta"><a class="btn btn-primary" href="fiches/TNSI-S03-POO-Livret.pdf" target="_blank" rel="noopener">📒 Livret de cours (PDF)</a><a class="btn btn-outline" href="https://alg77.github.io/maths-info/campus/poo.html" target="_blank" rel="noopener">🧪 Laboratoire POO</a></div>
       </div>
+      <img class="avatar" src="poo-illustration.svg" width="240" height="240" alt="Une classe et trois objets fabriqués à partir d'elle">
     </div>
+    <nav class="toc-band" aria-label="Sommaire du cours"><a href="#intro">1. Introduction</a><a href="#classes">2. Classes et objets</a><a href="#constructeur">3. Constructeur</a><a href="#methodes">4. Méthodes</a><a href="#diagramme">5. Diagramme</a><a href="#interactions">6. Interactions</a><a href="#listes">7. Listes d'objets</a><a href="#interface">8. Interface</a><a href="#chainee">9. Liste chaînée</a><a href="#paradigmes">10. Paradigmes</a><a href="#methode">11. Méthode bac</a><a href="#pieges">12. Pièges</a><a href="#exercices">13. Exercices</a><a href="#tp">⚡ TP</a><a href="#heritage">🌱 Plus loin</a><a href="#synthese">📌 Synthèse</a><a href="#bilan">⚠ Bilan</a><a href="#qcm">🎯 QCM</a></nav>
 
-    <!-- ══════════════════════════════════════
-         INTRODUCTION
-         ══════════════════════════════════════ -->
-    <section id="intro">
-      <h2>🎯 Introduction</h2>
-      <p>La <strong>POO</strong> (Programmation Orientée Objet) est un paradigme qui organise le code autour d'<strong>objets</strong> — des entités qui combinent des <strong>données</strong> (attributs) et des <strong>comportements</strong> (méthodes). En programmation procédurale classique, les données et les fonctions sont séparées ; en POO, tout est regroupé de façon cohérente.</p>
+<section id="intro">
+  <h2>🎯 Introduction</h2>
+  <p>La <strong>programmation orientée objet</strong> (POO) consiste à regrouper dans une même structure les <strong>données</strong> et les <strong>actions</strong> qui les concernent. On décrit un modèle, la <strong>classe</strong>, puis on fabrique autant d'<strong>objets</strong> qu'on veut à partir de ce modèle. Fil rouge du chapitre : les habitants et les activités d'<strong>Imagine Campus</strong>, puis un tournoi Pokémon.</p>
+  <div class="callout callout-info"><span class="callout-icon">🤔</span><div class="callout-body"><h4>Activité d'accroche — représenter les habitants du campus</h4><p>On veut représenter Mochiko (lapin, douce, qui aime le Café), Shiro, Kuma… Avec un tuple <code>("Mochiko", "lapin", "douce", "Café")</code>, que veut dire <code>mochiko[2]</code> ? Avec des dictionnaires, qui garantit que tous ont les mêmes clés, bien orthographiées ? Et où ranger l'action « participer à une activité » ?</p><p style="margin-bottom:0">👉 Il manque un <strong>modèle commun</strong> qui regroupe les données <em>et</em> les actions : c'est le rôle d'une classe.</p></div></div>
+  <div class="must-know">
+    <h3>✅ Ce qu'il faut savoir (programme officiel de Terminale)</h3>
+    <ul>
+      <li>Le vocabulaire de la programmation objet : <strong>classes, attributs, méthodes, objets</strong></li>
+      <li><strong>Écrire la définition d'une classe</strong> ; <strong>accéder aux attributs et aux méthodes</strong> d'une classe</li>
+      <li>Spécifier une structure de données par son <strong>interface</strong> ; distinguer <strong>interface</strong> et <strong>implémentation</strong> ; écrire plusieurs implémentations d'une même structure</li>
+      <li>Distinguer sur des exemples les <strong>paradigmes</strong> impératif, fonctionnel et objet</li>
+    </ul>
+  </div>
+  <div class="callout callout-purple"><span class="callout-icon">📏</span><div class="callout-body"><h4>Ce qu'on attend au bac</h4><p>À l'écrit, la POO apparaît très souvent : compléter un constructeur, écrire une méthode qui parcourt une liste d'objets, prédire un affichage. À l'épreuve pratique, on complète une classe et on l'explique.</p><p style="margin-bottom:0">Le programme précise qu'on n'aborde pas tous les aspects de la POO, <strong>comme le polymorphisme et l'héritage</strong> : on les découvre quand même en fin de chapitre, signalés <span class="hp-tag">Hors programme</span>.</p></div></div>
+  <table>
+    <tr><th>Date</th><th>Repère historique</th></tr>
+    <tr><td>1967</td><td>Simula 67 (Norvège) introduit les classes et les objets pour simuler des systèmes</td></tr>
+    <tr><td>1972</td><td>Smalltalk (Xerox PARC, Alan Kay) : « tout est objet »</td></tr>
+    <tr><td>1985</td><td>C++ ajoute les classes au langage C</td></tr>
+    <tr><td>1991–1995</td><td>Python (1991) et Java (1995) rendent la POO omniprésente</td></tr>
+  </table>
+  <div class="callout callout-success"><span class="callout-icon">🧪</span><div class="callout-body"><h4>Pour s'entraîner</h4><p style="margin-bottom:0">Le <a href="https://alg77.github.io/maths-info/campus/poo.html" target="_blank" rel="noopener">Laboratoire POO</a> contient ton plan de travail séance par séance, 45 exercices vérifiés automatiquement, le TP Pokémon et des exercices type bac écrit. Le <a href="fiches/TNSI-S03-POO-Livret.pdf" target="_blank" rel="noopener">livret</a> est la trace écrite à compléter.</p></div></div>
+</section>
 
-      <div class="must-know">
-        <h3>✅ Ce qu'il faut maîtriser pour le bac</h3>
-        <ul>
-          <li>Créer une classe avec <code>__init__</code>, <code>self</code>, attributs et méthodes</li>
-          <li>Distinguer attribut de classe et attribut d'instance</li>
-          <li>Héritage : <code>class Enfant(Parent)</code> et <code>super().__init__()</code></li>
-          <li>Polymorphisme : même méthode, comportement différent selon le type réel</li>
-          <li>Encapsulation : conventions <code>_attribut</code> (protégé) et <code>__attribut</code> (privé)</li>
-          <li>Manipuler des listes d'objets : boucles, cumuls, filtres, recherche de max</li>
-        </ul>
-      </div>
-    </section>
+<section id="classes">
+  <h2>🏗️ Classes et objets</h2>
+  <table>
+    <tr><th>Mot</th><th>Définition</th><th>Exemple sur le campus</th></tr>
+    <tr><td><strong>Classe</strong></td><td>Le modèle, le « plan de fabrication » des objets</td><td><code>Habitant</code></td></tr>
+    <tr><td><strong>Objet</strong> (ou <strong>instance</strong>)</td><td>Un exemplaire fabriqué à partir de la classe</td><td><code>mochiko</code>, <code>shiro</code></td></tr>
+    <tr><td><strong>Attribut</strong></td><td>Une donnée propre à chaque objet</td><td><code>mochiko.espece</code></td></tr>
+    <tr><td><strong>Méthode</strong></td><td>Une fonction définie dans la classe, qui agit sur l'objet</td><td><code>mochiko.description()</code></td></tr>
+  </table>
+  <div class="callout callout-info"><span class="callout-icon">💡</span><div class="callout-body"><h4>Classe ou objet ?</h4><p style="margin-bottom:0">Il y a <strong>une</strong> classe <code>Habitant</code> et <strong>24</strong> habitants sur le campus. Une classe décrit ; un objet existe, avec ses propres valeurs.</p></div></div>
+</section>
 
-    <!-- ══════════════════════════════════════
-         CLASSES ET OBJETS
-         ══════════════════════════════════════ -->
-    <section id="classes">
-      <h2>🏗️ Classes et objets</h2>
+<section id="constructeur">
+  <h2>🔧 Le constructeur et self</h2>
+  <pre><code><span class="kw">class</span> Habitant:                                    <span class="cm"># nom de classe : majuscule</span>
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, nom, espece):               <span class="cm"># le constructeur</span>
+        <span class="fn">self</span>.nom = nom                             <span class="cm"># attribut nom de CET objet</span>
+        <span class="fn">self</span>.espece = espece
+        <span class="fn">self</span>.energie = <span class="nb">10</span>                          <span class="cm"># même valeur pour tous au départ</span>
 
-      <div id="classe-objet">
-        <h3>Le moule et la pièce</h3>
-        <p>Une <strong>classe</strong> est un plan, un moule. Un <strong>objet</strong> (ou instance) est une pièce concrète fabriquée à partir de ce moule. On peut créer autant d'instances que l'on veut à partir d'une seule classe.</p>
+mochiko = Habitant(<span class="st">&quot;Mochiko&quot;</span>, <span class="st">&quot;lapin&quot;</span>)              <span class="cm"># création d&#x27;une instance</span>
+<span class="fn">print</span>(mochiko.espece)                              <span class="cm"># lapin</span></code></pre>
+  <ul>
+    <li><code>__init__</code> est le <strong>constructeur</strong> : Python l'appelle <strong>automatiquement</strong> à chaque <code>Habitant(...)</code>.</li>
+    <li><code>self</code> désigne <strong>l'objet en cours</strong>. C'est toujours le <strong>premier</strong> paramètre, mais on ne le donne pas à l'appel : <code>Habitant("Mochiko", "lapin")</code> donne 2 arguments pour 3 paramètres.</li>
+    <li>On accède à un attribut avec la <strong>notation pointée</strong> : <code>mochiko.nom</code>.</li>
+    <li>Un attribut peut recevoir la valeur d'un paramètre (<code>self.nom = nom</code>) ou une valeur fixe, identique pour tous au départ (<code>self.energie = 10</code>).</li>
+  </ul>
+  <div class="callout callout-warning"><span class="callout-icon">⚠️</span><div class="callout-body"><h4>Piège fréquent</h4><p style="margin-bottom:0">Écrire <code>nom = nom</code> au lieu de <code>self.nom = nom</code> : on crée une variable locale qui disparaît à la fin de <code>__init__</code>, et <code>mochiko.nom</code> provoque une <code>AttributeError</code>.</p></div></div>
+  <p class="sqlx-q"><span class="num">A1</span>Complète le constructeur de <code>Habitant</code> : nom, espece, personnalite, lieu_prefere, et energie qui vaut 10 au départ.</p><div class="sqlx-box pyx" data-id="A1"><div class="sqlx-label"><span>🐍 Constructeur à compléter</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="8" aria-label="Code Python : Constructeur à compléter">class Habitant:
+    def __init__(self, nom, espece, personnalite, lieu_prefere):
+        
 
-        <div class="recap-grid">
-          <div class="recap-cell"><div class="rc-label">Classe</div><div class="rc-val">Le moule / le plan</div><div class="rc-sub">Défini une seule fois avec <code>class</code></div></div>
-          <div class="recap-cell"><div class="rc-label">Objet / Instance</div><div class="rc-val">La pièce fabriquée</div><div class="rc-sub">Créé autant de fois qu'on veut</div></div>
-          <div class="recap-cell"><div class="rc-label">Attribut</div><div class="rc-val">Donnée propre à l'objet</div><div class="rc-sub">Accédé via <code>objet.attribut</code></div></div>
-          <div class="recap-cell"><div class="rc-label">Méthode</div><div class="rc-val">Comportement de l'objet</div><div class="rc-sub">Appelé via <code>objet.methode()</code></div></div>
-        </div>
+mochiko = Habitant(&quot;Mochiko&quot;, &quot;lapin&quot;, &quot;douce&quot;, &quot;Café&quot;)
+print(mochiko.lieu_prefere, mochiko.energie)
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div>
+</section>
 
-        <div class="callout callout-info">
-          <span class="callout-icon">💡</span>
-          <div class="callout-body">
-            <strong>Convention de nommage :</strong> les classes s'écrivent en <strong>PascalCase</strong> (première lettre de chaque mot en majuscule) : <code>Voiture</code>, <code>CompteBancaire</code>, <code>PokemonFeu</code>. Les objets en <code>minuscules_avec_underscore</code>.
-          </div>
-        </div>
-      </div>
+<section id="methodes">
+  <h2>⚙️ Les méthodes</h2>
+  <p>Une méthode est une fonction écrite <strong>dans la classe</strong>. Son premier paramètre est <code>self</code> : grâce à lui, elle lit et modifie les attributs de l'objet. On l'appelle avec la notation pointée : <code>objet.methode()</code>.</p>
+  <pre><code><span class="kw">class</span> Habitant:
+    ...
+    <span class="kw">def</span> description(<span class="fn">self</span>):                   <span class="cm"># RENVOIE une information</span>
+        <span class="kw">return</span> <span class="fn">self</span>.nom + <span class="st">&quot; (&quot;</span> + <span class="fn">self</span>.espece + <span class="st">&quot;, &quot;</span> + <span class="fn">self</span>.personnalite + <span class="st">&quot;)&quot;</span>
 
-      <div id="anatomie">
-        <h3>Anatomie d'une classe</h3>
-<pre><code><span class="kw">class</span> <span class="cl">Voiture</span>:                           <span class="ann">← 1. mot-clé class + PascalCase + deux-points</span>
+    <span class="kw">def</span> participer(<span class="fn">self</span>, duree):             <span class="cm"># MODIFIE l&#x27;objet</span>
+        <span class="fn">self</span>.energie = <span class="fn">max</span>(<span class="nb">0</span>, <span class="fn">self</span>.energie - duree)
 
-    nb_roues = <span class="nb">4</span>                        <span class="ann">← 2. attribut de CLASSE (partagé par toutes les instances)</span>
+    <span class="kw">def</span> est_fatigue(<span class="fn">self</span>):                   <span class="cm"># RENVOIE un booléen</span>
+        <span class="kw">return</span> <span class="fn">self</span>.energie &lt; <span class="nb">3</span>
 
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, marque, vitesse_max): <span class="ann">← 3. constructeur (toujours en premier)</span>
-        <span class="sf">self</span>.marque      = marque         <span class="ann">← attribut d'INSTANCE (propre à chaque objet)</span>
-        <span class="sf">self</span>.vitesse_max = vitesse_max
-        <span class="sf">self</span>._vitesse    = <span class="nb">0</span>             <span class="ann">← attribut "protégé" (convention _)</span>
+kuma.participer(<span class="nb">8</span>)
+<span class="fn">print</span>(kuma.est_fatigue())                    <span class="cm"># True</span></code></pre>
+  <div class="callout callout-success"><span class="callout-icon">✅</span><div class="callout-body"><h4>Bonnes habitudes</h4><p style="margin-bottom:0">Une méthode <strong>renvoie</strong> son résultat (<code>return</code>) plutôt que de l'afficher : on peut la tester, et c'est ce qu'attendent l'écrit et l'ECE. Une méthode qui renvoie un booléen commence par <strong>est</strong> : <code>est_fatigue()</code>, <code>est_complete()</code>.</p></div></div>
+  <div class="callout callout-warning"><span class="callout-icon">⚠️</span><div class="callout-body"><h4>print n'est pas return</h4><p style="margin-bottom:0">Une méthode qui fait <code>print(...)</code> sans <code>return</code> renvoie <code>None</code> : <code>x = objet.decrire()</code> met <code>None</code> dans <code>x</code>.</p></div></div>
+  <p class="sqlx-q"><span class="num">A2</span>Écris <code>description()</code> (par exemple <code>"Shiro (chat, mystérieux)"</code>), <code>participer(duree)</code> (l'énergie ne descend pas sous 0), <code>est_fatigue()</code> (énergie strictement inférieure à 3) et <code>se_reposer()</code> (énergie à 10).</p><div class="sqlx-box pyx" data-id="A2"><div class="sqlx-label"><span>🐍 Trois méthodes</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="21" aria-label="Code Python : Trois méthodes">class Habitant:
+    def __init__(self, nom, espece, personnalite, lieu_prefere):
+        self.nom = nom
+        self.espece = espece
+        self.personnalite = personnalite
+        self.lieu_prefere = lieu_prefere
+        self.energie = 10
 
-    <span class="kw">def</span> <span class="fn">accelerer</span>(<span class="sf">self</span>, v):               <span class="ann">← 4. méthodes (après le constructeur)</span>
-        <span class="kw">if</span> <span class="sf">self</span>._vitesse + v <= <span class="sf">self</span>.vitesse_max:
-            <span class="sf">self</span>._vitesse += v
+    def description(self):
+        ...
 
-    <span class="kw">def</span> <span class="fn">vitesse</span>(<span class="sf">self</span>):
-        <span class="kw">return</span> <span class="sf">self</span>._vitesse
+    def participer(self, duree):
+        ...
 
-    <span class="kw">def</span> <span class="fn">afficher</span>(<span class="sf">self</span>):
-        <span class="kw">print</span>(<span class="sf">self</span>.marque, <span class="st">"à"</span>, <span class="sf">self</span>._vitesse, <span class="st">"km/h"</span>)
+    def est_fatigue(self):
+        ...
 
-<span class="cm"># Instanciation</span>
-ma_voiture = <span class="cl">Voiture</span>(<span class="st">"Toyota"</span>, <span class="nb">180</span>)   <span class="cm"># Python appelle __init__ automatiquement</span>
-ma_voiture.<span class="fn">accelerer</span>(<span class="nb">80</span>)
-<span class="kw">print</span>(ma_voiture)                       <span class="cm"># Toyota à 80 km/h</span>
-<span class="kw">print</span>(<span class="fn">isinstance</span>(ma_voiture, <span class="cl">Voiture</span>)) <span class="cm"># True</span>
-<span class="kw">print</span>(<span class="cl">Voiture</span>.nb_roues)                <span class="cm"># 4 — attribut de classe</span></code></pre>
-      </div>
+    def se_reposer(self):
+        ...
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div>
+</section>
 
-      <div id="attribut-classe">
-        <h3>Attribut de classe vs attribut d'instance</h3>
-        <p>Un <strong>attribut de classe</strong> est défini directement dans le corps de la classe (hors de toute méthode). Il est <em>partagé</em> par toutes les instances. Un <strong>attribut d'instance</strong> est défini dans <code>__init__</code> via <code>self.</code> et est <em>propre</em> à chaque objet.</p>
+<section id="diagramme">
+  <h2>📐 Le diagramme de classe</h2>
+  <p>Avant de coder, on peut <strong>dessiner</strong> une classe. Le diagramme de classe (notation UML) est un rectangle en trois cases : le <strong>nom de la classe</strong>, ses <strong>attributs</strong>, ses <strong>méthodes</strong>.</p>
+  <svg role="img" aria-label="Diagramme de la classe Habitant : nom, attributs, méthodes" style="width:100%;max-width:640px;height:auto;display:block;margin:1rem auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 286"><rect width="660" height="286" fill="#fff"/><rect x="20" y="10" width="420" height="266" rx="8" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M20,18 a8,8 0 0 1 8,-8 h404 a8,8 0 0 1 8,8 v24 h-420 z" fill="#ffd9e4" stroke="#7e2f3c" stroke-width="1.6"/><text x="230.0" y="32" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#3d3934">Habitant</text><line x1="20" y1="159" x2="440" y2="159" stroke="#7e2f3c" stroke-width="1.2"/><text x="32" y="63" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">nom</text><text x="32" y="84" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">espece</text><text x="32" y="105" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">personnalite</text><text x="32" y="126" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">lieu_prefere</text><text x="32" y="147" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">energie</text><text x="32" y="180" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">__init__(nom, espece, personnalite, lieu_prefere)</text><text x="32" y="201" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">description()</text><text x="32" y="222" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">participer(duree)</text><text x="32" y="243" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">est_fatigue()</text><text x="32" y="264" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">se_reposer()</text><g font-family="Open Sans, sans-serif" font-size="14" fill="#6e675e"><text x="460" y="31">← nom de la classe</text><text x="460" y="100">← attributs (données)</text><text x="460" y="216">← méthodes (actions)</text></g></svg>
+  <p>Le diagramme décrit la <strong>classe</strong>, pas un objet : on n'y écrit pas « Mochiko » ni « 10 ». Il sert à se mettre d'accord sur les noms avant de programmer, et à voir d'un coup d'œil ce que fait la classe. Dans les vrais projets, on ajoute parfois les types (<code>energie : int</code>) et des signes + ou − ; on ne s'en sert pas ici.</p>
+  <div class="callout callout-info"><span class="callout-icon">🔎</span><div class="callout-body"><h4>À explorer</h4><p style="margin-bottom:0">Dans le <a href="https://alg77.github.io/maths-info/campus/poo.html" target="_blank" rel="noopener">Laboratoire POO</a>, onglet « Découverte du modèle », clique sur une classe pour voir ses objets, puis sur un objet pour suivre ses références.</p></div></div>
+</section>
 
-<pre><code><span class="kw">class</span> <span class="cl">Compteur</span>:
-    total = <span class="nb">0</span>           <span class="cm"># attribut de CLASSE — partagé</span>
+<section id="interactions">
+  <h2>🤝 Des objets qui interagissent</h2>
+  <h3>Un objet en paramètre</h3>
+  <pre><code><span class="kw">class</span> Activite:
+    ...
+    <span class="kw">def</span> inscrire(<span class="fn">self</span>, habitant):          <span class="cm"># habitant est un AUTRE objet</span>
+        <span class="kw">if</span> <span class="fn">self</span>.est_complete() <span class="kw">or</span> habitant.est_fatigue():
+            <span class="kw">return</span> <span class="kw">False</span>
+        <span class="fn">self</span>.participants.append(habitant)
+        habitant.participer(<span class="nb">2</span>)             <span class="cm"># on lui demande de se modifier</span>
+        <span class="kw">return</span> <span class="kw">True</span>
 
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom):
-        <span class="sf">self</span>.nom = nom   <span class="cm"># attribut d'INSTANCE — propre à chaque objet</span>
-        <span class="cl">Compteur</span>.total += <span class="nb">1</span>
+karaoke.inscrire(yuna)                     <span class="cm"># self = karaoke, habitant = yuna</span></code></pre>
+  <p>Bonne habitude : chaque objet modifie <strong>son propre</strong> état. On écrit <code>habitant.participer(2)</code> plutôt que <code>habitant.energie = habitant.energie - 2</code> depuis la classe <code>Activite</code>.</p>
+  <h3>Alias : deux noms pour un même objet</h3>
+  <pre><code>kuma = Habitant(<span class="st">&quot;Kuma&quot;</span>, <span class="st">&quot;ours&quot;</span>, <span class="st">&quot;gourmand&quot;</span>, <span class="st">&quot;Café&quot;</span>)
+ours = kuma                 <span class="cm"># PAS de copie</span>
+autre = Habitant(<span class="st">&quot;Kuma&quot;</span>, <span class="st">&quot;ours&quot;</span>, <span class="st">&quot;gourmand&quot;</span>, <span class="st">&quot;Café&quot;</span>)
+ours.participer(<span class="nb">7</span>)
+<span class="fn">print</span>(kuma.energie, autre.energie)      <span class="cm"># 3 10</span>
+<span class="fn">print</span>(ours <span class="kw">is</span> kuma, autre <span class="kw">is</span> kuma)      <span class="cm"># True False</span></code></pre>
+  <svg role="img" aria-label="Deux variables kuma et ours pointent vers le même objet ; autre pointe vers un second objet" style="width:100%;max-width:640px;height:auto;display:block;margin:1rem auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230"><rect width="640" height="230" fill="#fff"/><g font-family="DejaVu Sans Mono, monospace" font-size="16" fill="#3d3934"><text x="20" y="48">kuma</text><text x="20" y="118">ours</text><text x="20" y="188">autre</text></g><defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7e2f3c"/></marker></defs><line x1="80" y1="43" x2="226" y2="70" stroke="#7e2f3c" stroke-width="2.2" marker-end="url(#f)"/><line x1="80" y1="113" x2="226" y2="88" stroke="#7e2f3c" stroke-width="2.2" marker-end="url(#f)"/><line x1="80" y1="183" x2="226" y2="183" stroke="#7e2f3c" stroke-width="2.2" marker-end="url(#f)"/><rect x="230" y="40" width="250" height="80" rx="10" fill="#ffd9e4" stroke="#7e2f3c"/><text x="244" y="66" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#3d3934">Habitant</text><text x="244" y="92" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#3d3934">nom = "Kuma"</text><text x="244" y="110" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#3d3934">energie = 3</text><rect x="230" y="150" width="250" height="66" rx="10" fill="#fff" stroke="#7e2f3c"/><text x="244" y="176" font-family="DejaVu Sans Mono, monospace" font-size="14" fill="#3d3934">Habitant</text><text x="244" y="202" font-family="DejaVu Sans Mono, monospace" font-size="13" fill="#3d3934">nom = "Kuma", energie = 10</text><text x="500" y="84" font-family="Open Sans, sans-serif" font-size="14" fill="#6e675e">un seul objet,</text><text x="500" y="102" font-family="Open Sans, sans-serif" font-size="14" fill="#6e675e">deux flèches</text></svg>
+  <p>Une variable contient une <strong>référence</strong> vers l'objet : on la dessine comme une flèche. Pour obtenir un nouvel objet, il faut appeler le <strong>constructeur</strong>. L'opérateur <code>is</code> teste si deux variables désignent le même objet.</p>
+  <h3>Un affichage lisible : <code>__str__</code></h3>
+  <p>Sans <code>__str__</code>, <code>print(yuna)</code> affiche quelque chose comme <code>&lt;__main__.Habitant object at 0x7f…&gt;</code>. La méthode spéciale <code>__str__</code> <strong>renvoie</strong> la chaîne utilisée par <code>print(objet)</code> et <code>str(objet)</code>.</p>
+  <pre><code>    <span class="kw">def</span> __str__(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="fn">self</span>.description()
 
-c1 = <span class="cl">Compteur</span>(<span class="st">"Alice"</span>)
-c2 = <span class="cl">Compteur</span>(<span class="st">"Bob"</span>)
-<span class="kw">print</span>(<span class="cl">Compteur</span>.total)  <span class="cm"># 2 — les deux instances partagent cet attribut</span>
-<span class="kw">print</span>(c1.nom)          <span class="cm"># "Alice" — propre à c1</span></code></pre>
+<span class="fn">print</span>(yuna)        <span class="cm"># Yuna (humain, chanteuse)</span></code></pre>
+  <p class="sqlx-q"><span class="num">A3</span>Prédis l'affichage sur ton cahier, puis exécute. Modifie ensuite la deuxième ligne comme indiqué : que change-t-il ?</p><div class="sqlx-box pyx" data-id="A3"><div class="sqlx-label"><span>🐍 Observer un alias</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="14" aria-label="Code Python : Observer un alias">class Habitant:
+    def __init__(self, nom):
+        self.nom = nom
+        self.energie = 10
+    def participer(self, duree):
+        self.energie = max(0, self.energie - duree)
 
-        <div class="callout callout-danger">
-          <span class="callout-icon">🚨</span>
-          <div class="callout-body">
-            <strong>Piège :</strong> modifier un attribut de classe via une instance (<code>c1.total = 99</code>) crée en fait un <em>nouvel attribut d'instance</em> qui masque l'attribut de classe. Pour modifier l'attribut de classe, utiliser <code>Classe.attribut = valeur</code>.
-          </div>
-        </div>
-      </div>
-    </section>
+kuma = Habitant(&quot;Kuma&quot;)
+ours = kuma
+ours.participer(7)
+print(kuma.energie, ours is kuma)
+# Prédis l&#x27;affichage, exécute, puis remplace ours = kuma par ours = Habitant(&quot;Kuma&quot;)
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div>
+</section>
 
-    <!-- ══════════════════════════════════════
-         CONSTRUCTEUR
-         ══════════════════════════════════════ -->
-    <section id="constructeur">
-      <h2>🔧 Le constructeur <code>__init__</code></h2>
+<section id="listes">
+  <h2>📋 Des listes d'objets</h2>
+  <pre><code><span class="kw">class</span> Campus:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, nom):
+        <span class="fn">self</span>.nom = nom
+        <span class="fn">self</span>.habitants = []
 
-      <div id="init-role">
-        <h3>Rôle et syntaxe</h3>
-        <p>Le constructeur est la méthode automatiquement appelée par Python lors de la <strong>création d'un objet</strong>. Son seul rôle : <strong>initialiser les attributs</strong>.</p>
+    <span class="kw">def</span> ajouter(<span class="fn">self</span>, habitant):
+        <span class="fn">self</span>.habitants.append(habitant)
 
-        <div class="steps">
-          <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Nom imposé : <code>__init__</code></strong> — deux underscores avant ET après. Ni plus ni moins.</div></div>
-          <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Premier paramètre toujours <code>self</code></strong> — représente l'objet en cours de création. Python le passe automatiquement ; on ne l'écrit jamais lors de l'appel.</div></div>
-          <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Déclarer chaque attribut avec <code>self.nom = valeur</code></strong> — sans <code>self.</code>, la variable est locale et disparaît à la fin du constructeur.</div></div>
-          <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Jamais de <code>return</code></strong> — le constructeur ne retourne rien. Python gère ça en interne.</div></div>
-        </div>
+    <span class="kw">def</span> chercher(<span class="fn">self</span>, nom):
+        <span class="kw">for</span> h <span class="kw">in</span> <span class="fn">self</span>.habitants:
+            <span class="kw">if</span> h.nom == nom:
+                <span class="kw">return</span> h
+        <span class="kw">return</span> <span class="kw">None</span>
 
-<pre><code><span class="kw">class</span> <span class="cl">Eleve</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, note, absences=<span class="nb">0</span>):  <span class="cm"># absences vaut 0 par défaut</span>
-        <span class="sf">self</span>.nom      = nom
-        <span class="sf">self</span>.note     = note
-        <span class="sf">self</span>.absences = absences
+    <span class="kw">def</span> habitants_de(<span class="fn">self</span>, lieu):
+        noms = []
+        <span class="kw">for</span> h <span class="kw">in</span> <span class="fn">self</span>.habitants:
+            <span class="kw">if</span> h.lieu_prefere == lieu:
+                noms.append(h.nom)
+        <span class="kw">return</span> noms
+</code></pre>
+  <p>Un attribut peut contenir une <strong>liste d'objets</strong>. On la crée dans le <strong>constructeur</strong>, pour que chaque campus ait sa propre liste. On la parcourt avec <code>for h in self.habitants:</code>, et <code>h</code> désigne à chaque tour un objet <code>Habitant</code> dont on lit les attributs.</p>
+  <p>Dans le diagramme, on relie les classes : le <strong>losange</strong> est du côté de la classe qui <strong>contient</strong> ; les nombres disent combien. Ce lien se lit : un campus <strong>possède</strong> des habitants.</p>
+  <svg role="img" aria-label="Diagramme : Campus possède de 0 à plusieurs Habitant (losange du côté de Campus)" style="width:100%;max-width:640px;height:auto;display:block;margin:1rem auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 246"><rect width="680" height="246" fill="#fff"/><rect x="20" y="10" width="230" height="182" rx="8" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M20,18 a8,8 0 0 1 8,-8 h214 a8,8 0 0 1 8,8 v24 h-230 z" fill="#ffd9e4" stroke="#7e2f3c" stroke-width="1.6"/><text x="135.0" y="32" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#3d3934">Campus</text><line x1="20" y1="96" x2="250" y2="96" stroke="#7e2f3c" stroke-width="1.2"/><text x="32" y="63" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">nom</text><text x="32" y="84" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">habitants</text><text x="32" y="117" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">__init__(nom)</text><text x="32" y="138" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">ajouter(habitant)</text><text x="32" y="159" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">chercher(nom)</text><text x="32" y="180" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">habitants_de(lieu)</text><rect x="430" y="10" width="230" height="224" rx="8" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M430,18 a8,8 0 0 1 8,-8 h214 a8,8 0 0 1 8,8 v24 h-230 z" fill="#ffd9e4" stroke="#7e2f3c" stroke-width="1.6"/><text x="545.0" y="32" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#3d3934">Habitant</text><line x1="430" y1="159" x2="660" y2="159" stroke="#7e2f3c" stroke-width="1.2"/><text x="442" y="63" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">nom</text><text x="442" y="84" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">espece</text><text x="442" y="105" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">personnalite</text><text x="442" y="126" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">lieu_prefere</text><text x="442" y="147" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">energie</text><text x="442" y="180" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">description()</text><text x="442" y="201" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">participer(duree)</text><text x="442" y="222" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">est_fatigue()</text><path d="M250,85 l14,-8 l14,8 l-14,8 z" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><line x1="278" y1="85" x2="430" y2="85" stroke="#7e2f3c" stroke-width="1.6"/><g font-family="Open Sans, sans-serif" font-size="14" fill="#3d3934"><text x="352" y="75" text-anchor="middle">habitants</text><text x="422" y="107" text-anchor="end">0..*</text><text x="284" y="107">1</text></g></svg>
+  <p class="sqlx-q"><span class="num">A4</span>La classe <code>Habitant</code> est fournie. Complète <code>Campus</code> : <code>ajouter</code>, <code>chercher(nom)</code> (l'habitant ou <code>None</code>) et <code>habitants_de(lieu)</code> (la liste des noms).</p><div class="sqlx-box pyx" data-id="A4"><div class="sqlx-label"><span>🐍 La classe Campus</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : La classe Campus">class Habitant:
+    def __init__(self, nom, espece, personnalite, lieu_prefere):
+        self.nom = nom
+        self.espece = espece
+        self.personnalite = personnalite
+        self.lieu_prefere = lieu_prefere
+        self.energie = 10
 
-e1 = <span class="cl">Eleve</span>(<span class="st">"Alice"</span>, <span class="nb">15</span>)     <span class="cm"># absences = 0 (valeur par défaut)</span>
-e2 = <span class="cl">Eleve</span>(<span class="st">"Bob"</span>, <span class="nb">11</span>, <span class="nb">3</span>)   <span class="cm"># absences = 3</span>
-<span class="kw">print</span>(e1.nom)   <span class="cm"># "Alice"</span>
-<span class="kw">print</span>(e2.note)  <span class="cm"># 11</span></code></pre>
-      </div>
+    def description(self):
+        return self.nom + &quot; (&quot; + self.espece + &quot;, &quot; + self.personnalite + &quot;)&quot;
 
-      <div id="init-pieges">
-        <h3>Les 5 pièges du constructeur</h3>
+    def participer(self, duree):
+        self.energie = max(0, self.energie - duree)
 
-        <div class="piege-card">
-          <div class="piege-head">⚡ Piège A — Oublier les doubles underscores</div>
-          <div class="piege-body">
-            <div class="compare">
-              <div class="compare-block bad"><div class="compare-head">✗ Faux</div>
-<pre><code><span class="kw">def</span> <span class="fn"><span class="err">init</span></span>(<span class="sf">self</span>, nom):
-    <span class="sf">self</span>.nom = nom
-<span class="cm"># Méthode ordinaire, pas le constructeur !
-# L'objet sera créé mais vide.</span></code></pre>
-              </div>
-              <div class="compare-block good"><div class="compare-head">✓ Correct</div>
-<pre><code><span class="kw">def</span> <span class="fn"><span class="fix">__init__</span></span>(<span class="sf">self</span>, nom):
-    <span class="sf">self</span>.nom = nom
-<span class="cm"># __ avant ET __ après</span></code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
+    def est_fatigue(self):
+        return self.energie &lt; 3
 
-        <div class="piege-card">
-          <div class="piege-head">⚡ Piège B — Oublier <code>self.</code> devant un attribut</div>
-          <div class="piege-body">
-            <div class="compare">
-              <div class="compare-block bad"><div class="compare-head">✗ Faux — variable locale</div>
-<pre><code><span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom):
-    <span class="err">nom</span> = nom  <span class="cm"># variable locale ! disparaît</span>
+    def se_reposer(self):
+        self.energie = 10
 
-e = <span class="cl">Eleve</span>(<span class="st">"Alice"</span>)
-<span class="kw">print</span>(e.nom)  <span class="cm"># AttributeError !</span></code></pre>
-              </div>
-              <div class="compare-block good"><div class="compare-head">✓ Correct</div>
-<pre><code><span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom):
-    <span class="sf">self</span>.<span class="fix">nom</span> = nom  <span class="cm"># attribut d'instance</span>
+    def __str__(self):
+        return self.description()
 
-e = <span class="cl">Eleve</span>(<span class="st">"Alice"</span>)
-<span class="kw">print</span>(e.nom)  <span class="cm"># "Alice" ✓</span></code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
+class Campus:
+    def __init__(self, nom):
+        ...
 
-        <div class="piege-card">
-          <div class="piege-head">⚡ Piège C — Mettre un <code>return</code> dans <code>__init__</code></div>
-          <div class="piege-body">
-            <div class="compare">
-              <div class="compare-block bad"><div class="compare-head">✗ Faux</div>
-<pre><code><span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom):
-    <span class="sf">self</span>.nom = nom
-    <span class="err">return self</span>  <span class="cm"># TypeError immédiat</span></code></pre>
-              </div>
-              <div class="compare-block good"><div class="compare-head">✓ Correct</div>
-<pre><code><span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom):
-    <span class="sf">self</span>.nom = nom
-    <span class="cm"># Pas de return — Python s'en charge</span></code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
+    def ajouter(self, habitant):
+        ...
 
-        <div class="piege-card">
-          <div class="piege-head">⚡ Piège D — Passer <code>self</code> à l'instanciation</div>
-          <div class="piege-body">
-            <div class="compare">
-              <div class="compare-block bad"><div class="compare-head">✗ Faux</div>
-<pre><code>e = <span class="cl">Eleve</span>(<span class="err">self</span>, <span class="st">"Alice"</span>)
-<span class="cm"># TypeError : trop d'arguments</span></code></pre>
-              </div>
-              <div class="compare-block good"><div class="compare-head">✓ Correct</div>
-<pre><code>e = <span class="cl">Eleve</span>(<span class="st">"Alice"</span>)
-<span class="cm"># self est passé automatiquement</span></code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
+    def chercher(self, nom):
+        ...
 
-        <div class="piege-card">
-          <div class="piege-head">⚡ Piège E — Appeler <code>__init__</code> manuellement</div>
-          <div class="piege-body">
-            <div class="compare">
-              <div class="compare-block bad"><div class="compare-head">✗ Faux</div>
-<pre><code>e = <span class="cl">Eleve</span>.<span class="err">__init__</span>(<span class="st">"Alice"</span>)
-<span class="cm"># On n'appelle jamais __init__ directement</span></code></pre>
-              </div>
-              <div class="compare-block good"><div class="compare-head">✓ Correct</div>
-<pre><code>e = <span class="cl">Eleve</span>(<span class="st">"Alice"</span>)
-<span class="cm"># NomClasse(args) → Python appelle __init__</span></code></pre>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    def habitants_de(self, lieu):
+        ...
 
-      <div id="init-progressif">
-        <h3>Progression : du simple au complet</h3>
-<pre><code><span class="cm"># Étape 1 — classe minimale</span>
-<span class="kw">class</span> <span class="cl">Point</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, x, y):
-        <span class="sf">self</span>.x = x
-        <span class="sf">self</span>.y = y
 
-<span class="cm"># Étape 2 — attribut calculé à la création</span>
-<span class="kw">class</span> <span class="cl">Rectangle</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, l, h):
-        <span class="sf">self</span>.largeur = l
-        <span class="sf">self</span>.hauteur = h
-        <span class="sf">self</span>.aire    = l * h   <span class="cm"># calculé à l'initialisation</span>
+imagine = Campus(&quot;Imagine Campus&quot;)
+imagine.ajouter(Habitant(&quot;Mochiko&quot;, &quot;lapin&quot;, &quot;douce&quot;, &quot;Café&quot;))
+imagine.ajouter(Habitant(&quot;Shiro&quot;, &quot;chat&quot;, &quot;mystérieux&quot;, &quot;Café&quot;))
+imagine.ajouter(Habitant(&quot;Tofu&quot;, &quot;panda&quot;, &quot;calme&quot;, &quot;Dojo&quot;))
+print(imagine.habitants_de(&quot;Café&quot;))
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div>
+</section>
 
-<span class="cm"># Étape 3 — valeur par défaut</span>
-<span class="kw">class</span> <span class="cl">Compte</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, titulaire, solde=<span class="nb">0</span>):
-        <span class="sf">self</span>.titulaire = titulaire
-        <span class="sf">self</span>.solde     = solde
+<section id="interface">
+  <h2>🔌 Interface et implémentation</h2>
+  <p>En S01, on a manipulé piles et files avec des fonctions (<code>creerPile</code>, <code>empiler</code>…). Avec les classes, chaque pile devient un objet. Surtout, on sépare deux points de vue :</p>
+  <table>
+    <tr><th></th><th>Interface</th><th>Implémentation</th></tr>
+    <tr><td><strong>Question</strong></td><td>Que peut-on <strong>faire</strong> avec la structure ?</td><td>Comment est-elle <strong>programmée</strong> ?</td></tr>
+    <tr><td><strong>Pile</strong></td><td><code>est_vide</code>, <code>empiler</code>, <code>depiler</code>, <code>sommet</code> : dernier entré, premier sorti (LIFO)</td><td>une liste Python dont la fin est le sommet</td></tr>
+    <tr><td><strong>File</strong></td><td><code>est_vide</code>, <code>enfiler</code>, <code>defiler</code> : premier entré, premier sorti (FIFO)</td><td>une liste Python, ou deux piles</td></tr>
+  </table>
+  <p>Celui qui <strong>utilise</strong> une structure n'a besoin que de son interface. On peut changer l'implémentation (pour aller plus vite, par exemple) <strong>sans toucher au programme qui l'utilise</strong> : au Café, remplacer <code>File</code> par <code>File2</code> (deux piles) ne change que la ligne <code>attente = File()</code>.</p>
+  <pre><code><span class="kw">class</span> File2:                  <span class="cm"># même interface que File, autre implémentation</span>
+    <span class="kw">def</span> __init__(<span class="fn">self</span>):
+        <span class="fn">self</span>.entree = Pile()
+        <span class="fn">self</span>.sortie = Pile()
+    <span class="kw">def</span> est_vide(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="fn">self</span>.entree.est_vide() <span class="kw">and</span> <span class="fn">self</span>.sortie.est_vide()
+    <span class="kw">def</span> enfiler(<span class="fn">self</span>, x):
+        <span class="fn">self</span>.entree.empiler(x)
+    <span class="kw">def</span> defiler(<span class="fn">self</span>):
+        <span class="kw">if</span> <span class="fn">self</span>.sortie.est_vide():
+            <span class="kw">while</span> <span class="kw">not</span> <span class="fn">self</span>.entree.est_vide():
+                <span class="fn">self</span>.sortie.empiler(<span class="fn">self</span>.entree.depiler())
+        <span class="kw">return</span> <span class="fn">self</span>.sortie.depiler()
+</code></pre>
+  <div class="callout callout-info"><span class="callout-icon">🔗</span><div class="callout-body"><h4>Lien avec S01</h4><p style="margin-bottom:0">Relis la <a href="structures2.html">Partie 2 du chapitre S01</a> (« À lire après avoir étudié la POO ») : les piles et files y sont réécrites en classes.</p></div></div>
+  <p class="sqlx-q"><span class="num">A5</span>Écris la classe <code>Pile</code> : <code>est_vide</code>, <code>empiler</code>, <code>depiler</code>, <code>sommet</code>.</p><div class="sqlx-box pyx" data-id="A5"><div class="sqlx-label"><span>🐍 La classe Pile</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : La classe Pile">class Pile:
+    def __init__(self):
+        self.contenu = []        # le sommet est à la fin de la liste
 
-c1 = <span class="cl">Compte</span>(<span class="st">"Alice"</span>, <span class="nb">500</span>)  <span class="cm"># solde = 500</span>
-c2 = <span class="cl">Compte</span>(<span class="st">"Bob"</span>)          <span class="cm"># solde = 0 par défaut</span></code></pre>
-      </div>
-    </section>
+    def est_vide(self):
+        ...
 
-    <!-- ══════════════════════════════════════
-         MÉTHODES
-         ══════════════════════════════════════ -->
-    <section id="methodes">
-      <h2>⚙️ Les méthodes</h2>
+    def empiler(self, x):
+        ...
 
-      <div id="methodes-types">
-        <h3>Accesseurs et mutateurs</h3>
-        <table>
-          <tr><th>Famille</th><th>Rôle</th><th>Utilise <code>return</code> ?</th><th>Exemple</th></tr>
-          <tr><td><strong>Accesseur</strong> (getter)</td><td>Lit et retourne une valeur sans modifier l'objet</td><td>✅ Toujours</td><td><code>get_solde()</code>, <code>aire()</code></td></tr>
-          <tr><td><strong>Mutateur</strong> (setter)</td><td>Modifie un attribut</td><td>❌ Jamais</td><td><code>deposer()</code>, <code>set_note()</code></td></tr>
-        </table>
+    def depiler(self):
+        # enlève et renvoie le sommet
+        ...
 
-<pre><code><span class="kw">class</span> <span class="cl">Compte</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, titulaire, solde=<span class="nb">0</span>):
-        <span class="sf">self</span>.titulaire = titulaire
-        <span class="sf">self</span>.solde = solde
+    def sommet(self):
+        # renvoie le sommet sans l&#x27;enlever
+        ...
 
-    <span class="kw">def</span> <span class="fn">get_solde</span>(<span class="sf">self</span>):            <span class="cm"># accesseur — return obligatoire</span>
-        <span class="kw">return</span> <span class="sf">self</span>.solde
 
-    <span class="kw">def</span> <span class="fn">deposer</span>(<span class="sf">self</span>, montant):     <span class="cm"># mutateur — pas de return</span>
-        <span class="kw">if</span> montant > <span class="nb">0</span>:
-            <span class="sf">self</span>.solde += montant
+p = Pile()
+p.empiler(3); p.empiler(5)
+print(p.depiler(), p.sommet())
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div>
+</section>
 
-    <span class="kw">def</span> <span class="fn">retirer</span>(<span class="sf">self</span>, montant):
-        <span class="kw">if</span> <span class="nb">0</span> < montant <= <span class="sf">self</span>.solde:
-            <span class="sf">self</span>.solde -= montant
-
-    <span class="kw">def</span> <span class="fn">afficher</span>(<span class="sf">self</span>):
-        <span class="kw">print</span>(<span class="sf">self</span>.titulaire, <span class="st">":"</span>, <span class="sf">self</span>.solde, <span class="st">"€"</span>)</code></pre>
-      </div>
-
-      <div id="attribut-vs-methode">
-        <h3>Attribut vs Méthode : les parenthèses</h3>
-        <div class="callout callout-danger">
-          <span class="callout-icon">🚨</span>
-          <div class="callout-body">
-            <strong>Piège classique :</strong> un <strong>attribut</strong> s'accède <em>sans</em> parenthèses (<code>objet.attribut</code>). Une <strong>méthode</strong> s'appelle <em>avec</em> parenthèses (<code>objet.methode()</code>). Sans <code>()</code>, on obtient l'objet méthode lui-même (toujours truthy) — bug silencieux redoutable.
-          </div>
-        </div>
-<pre><code>r = <span class="cl">Rectangle</span>(<span class="nb">4</span>, <span class="nb">6</span>)
-
-<span class="cm"># ✓ Correct</span>
-<span class="kw">print</span>(r.largeur)    <span class="cm"># attribut → pas de ()</span>
-<span class="kw">print</span>(r.<span class="fn">aire</span>())    <span class="cm"># méthode → () obligatoires</span>
-
-<span class="cm"># ✗ Bug silencieux</span>
-<span class="kw">if</span> r.est_grand:    <span class="cm"># compare l'OBJET méthode → toujours True !</span>
-    ...</code></pre>
-      </div>
-
-      <div id="operateurs">
-        <h3>Opérateurs logiques Python</h3>
-        <table>
-          <tr><th>Opération</th><th>Python ✓</th><th>Erreurs fréquentes ✗</th></tr>
-          <tr><td>ET logique</td><td><code>and</code></td><td><code class="err">AND</code>, <code class="err">&amp;&amp;</code></td></tr>
-          <tr><td>OU logique</td><td><code>or</code></td><td><code class="err">OR</code>, <code class="err">||</code></td></tr>
-          <tr><td>NON logique</td><td><code>not</code></td><td><code class="err">NOT</code>, <code class="err">!</code></td></tr>
-          <tr><td>Supérieur ou égal</td><td><code>&gt;=</code></td><td><code class="err">=&gt;</code></td></tr>
-          <tr><td>Égalité</td><td><code>==</code></td><td><code class="err">=</code> (affectation !)</td></tr>
-        </table>
-<pre><code><span class="kw">def</span> <span class="fn">est_admis</span>(<span class="sf">self</span>):
-    <span class="kw">return</span> <span class="sf">self</span>.note >= <span class="nb">10</span> <span class="kw">and</span> <span class="sf">self</span>.absences < <span class="nb">5</span>
-    <span class="cm"># and minuscule, >= sans espace entre les deux caractères</span>
-
-<span class="kw">def</span> <span class="fn">mention</span>(<span class="sf">self</span>):
-    <span class="kw">if</span>   <span class="sf">self</span>.note >= <span class="nb">16</span>: <span class="kw">return</span> <span class="st">"Très bien"</span>
-    <span class="kw">elif</span> <span class="sf">self</span>.note >= <span class="nb">14</span>: <span class="kw">return</span> <span class="st">"Bien"</span>
-    <span class="kw">elif</span> <span class="sf">self</span>.note >= <span class="nb">12</span>: <span class="kw">return</span> <span class="st">"Assez bien"</span>
-    <span class="kw">elif</span> <span class="sf">self</span>.note >= <span class="nb">10</span>: <span class="kw">return</span> <span class="st">"Passable"</span>
-    <span class="kw">else</span>:                  <span class="kw">return</span> <span class="st">"Ajourné"</span>
-<span class="cm"># Chaque elif hérite implicitement des conditions précédentes</span></code></pre>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         ENCAPSULATION
-         ══════════════════════════════════════ -->
-    <section id="encapsulation">
-      <h2>🔒 Encapsulation</h2>
-      <p>L'encapsulation consiste à <strong>regrouper données et comportements</strong> dans un objet, et à <strong>contrôler l'accès</strong> aux attributs via des méthodes dédiées (getters/setters) plutôt qu'un accès direct depuis l'extérieur.</p>
-
-      <table>
-        <tr><th>Convention Python</th><th>Signification</th><th>Accès depuis l'extérieur</th><th>Exemple</th></tr>
-        <tr><td><code>attribut</code></td><td>Public</td><td>✅ Libre</td><td><code>self.nom</code></td></tr>
-        <tr><td><code>_attribut</code></td><td>Protégé (convention)</td><td>⚠️ Possible mais déconseillé</td><td><code>self._vitesse</code></td></tr>
-        <tr><td><code>__attribut</code></td><td>Privé (name mangling)</td><td>❌ Inaccessible directement</td><td><code>self.__solde</code></td></tr>
-      </table>
-
-      <div class="callout callout-info">
-        <span class="callout-icon">💡</span>
-        <div class="callout-body">
-          <h4>Getter / Setter</h4>
-          <p>On contrôle l'accès aux attributs privés via des méthodes dédiées. Le getter retourne la valeur ; le setter valide avant de modifier.</p>
-<pre style="margin:.5rem 0"><code><span class="kw">class</span> <span class="cl">Batterie</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, charge):
-        <span class="sf">self</span>.__charge = charge        <span class="cm"># attribut privé</span>
-
-    <span class="kw">def</span> <span class="fn">get_charge</span>(<span class="sf">self</span>):           <span class="cm"># getter — retourne</span>
-        <span class="kw">return</span> <span class="sf">self</span>.__charge
-
-    <span class="kw">def</span> <span class="fn">set_charge</span>(<span class="sf">self</span>, val):      <span class="cm"># setter — valide puis modifie</span>
-        <span class="kw">if</span> <span class="nb">0</span> <= val <= <span class="nb">100</span>:
-            <span class="sf">self</span>.__charge = val      <span class="cm"># pas de return !</span>
-
-b = <span class="cl">Batterie</span>(<span class="nb">50</span>)
-b.<span class="fn">set_charge</span>(<span class="nb">80</span>)        <span class="cm"># OK</span>
-b.<span class="fn">set_charge</span>(<span class="nb">150</span>)       <span class="cm"># ignoré : hors plage</span>
-<span class="kw">print</span>(b.<span class="fn">get_charge</span>())   <span class="cm"># 80</span></code></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         MÉTHODES SPÉCIALES (programme)
-         ══════════════════════════════════════ -->
-    <section id="methodes-spec">
-      <h2>✨ La méthode <code>afficher</code></h2>
-      <p>Au programme NSI Terminale, la seule méthode "spéciale" à maîtriser est <code>__init__</code>. Pour afficher les informations d'un objet, on définit une méthode <strong>ordinaire</strong> <code>afficher(self)</code> qui utilise <code>print()</code> directement.</p>
-
-      <div class="callout callout-info">
-        <span class="callout-icon">💡</span>
-        <div class="callout-body">
-          <strong>Pour aller plus loin (hors programme bac) :</strong> Python dispose de méthodes spéciales comme <code>__str__</code> (appelée par <code>print(obj)</code>), <code>__eq__</code> (appelée par <code>==</code>), <code>__add__</code> (appelée par <code>+</code>)… Elles ne sont <strong>pas exigibles au baccalauréat</strong> mais peuvent apparaître dans un énoncé comme donnée à lire.
-        </div>
-      </div>
-
-<pre><code><span class="kw">class</span> <span class="cl">Eleve</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, note):
-        <span class="sf">self</span>.nom  = nom
-        <span class="sf">self</span>.note = note
-
-    <span class="kw">def</span> <span class="fn">afficher</span>(<span class="sf">self</span>):              <span class="cm"># méthode ordinaire d'affichage</span>
-        <span class="kw">print</span>(<span class="sf">self</span>.nom, <span class="st">":"</span>, <span class="sf">self</span>.note)
-
-e = <span class="cl">Eleve</span>(<span class="st">"Alice"</span>, <span class="nb">15</span>)
-e.<span class="fn">afficher</span>()   <span class="cm"># Alice : 15</span></code></pre>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         LISTES D'OBJETS
-         ══════════════════════════════════════ -->
-    <section id="listes">
-      <h2>📋 Manipuler des listes d'objets</h2>
-      <p>Un pattern très fréquent au baccalauréat : parcourir une liste d'instances pour cumuler, filtrer ou trouver un extremum.</p>
-
-<pre><code><span class="cm"># ── Créer une liste d'objets ──────────────────────────────────</span>
-promo = [<span class="cl">Eleve</span>(<span class="st">"Alice"</span>, <span class="nb">15</span>), <span class="cl">Eleve</span>(<span class="st">"Bob"</span>, <span class="nb">9</span>), <span class="cl">Eleve</span>(<span class="st">"Clara"</span>, <span class="nb">12</span>)]
-
-<span class="cm"># ── Cumuler un attribut ──────────────────────────────────────</span>
-<span class="kw">def</span> <span class="fn">moyenne</span>(promo):
-    <span class="kw">if</span> <span class="fn">len</span>(promo) == <span class="nb">0</span>: <span class="kw">return</span> <span class="nb">0</span>
-    total = <span class="nb">0</span>
-    <span class="kw">for</span> e <span class="kw">in</span> promo:
-        total += e.note      <span class="cm"># attribut → PAS de ()</span>
-    <span class="kw">return</span> total / <span class="fn">len</span>(promo)  <span class="cm"># return APRÈS la boucle</span>
-
-<span class="cm"># ── Appeler une méthode en boucle ─────────────────────────────</span>
-<span class="kw">def</span> <span class="fn">compter_admis</span>(promo):
-    n = <span class="nb">0</span>
-    <span class="kw">for</span> e <span class="kw">in</span> promo:
-        <span class="kw">if</span> e.<span class="fn">est_admis</span>():    <span class="cm"># méthode → () OBLIGATOIRES</span>
+<section id="chainee">
+  <h2>🔗 La liste chaînée</h2>
+  <p>Un <strong>maillon</strong> contient une valeur et une référence vers le maillon <strong>suivant</strong>. Le dernier maillon pointe vers <code>None</code>. La liste ne retient que son premier maillon : la <strong>tête</strong>.</p>
+  <svg role="img" aria-label="Liste chaînée : tête, puis 3, 5, 8 et None" style="width:100%;max-width:640px;height:auto;display:block;margin:1rem auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 110"><rect width="640" height="110" fill="#fff"/><defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7e2f3c"/></marker></defs><text x="10" y="60" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#3d3934">tete</text><line x1="52" y1="55" x2="92" y2="55" stroke="#7e2f3c" stroke-width="2.4" marker-end="url(#f)"/><rect x="96" y="30" width="110" height="50" rx="10" fill="#ffd9e4" stroke="#7e2f3c"/><line x1="151" y1="30" x2="151" y2="80" stroke="#7e2f3c"/><text x="116" y="62" font-family="DejaVu Sans Mono, monospace" font-size="18" fill="#3d3934">3</text><circle cx="179" cy="55" r="4" fill="#7e2f3c"/><line x1="183" y1="55" x2="252" y2="55" stroke="#7e2f3c" stroke-width="2.4" marker-end="url(#f)"/><rect x="256" y="30" width="110" height="50" rx="10" fill="#ffd9e4" stroke="#7e2f3c"/><line x1="311" y1="30" x2="311" y2="80" stroke="#7e2f3c"/><text x="276" y="62" font-family="DejaVu Sans Mono, monospace" font-size="18" fill="#3d3934">5</text><circle cx="339" cy="55" r="4" fill="#7e2f3c"/><line x1="343" y1="55" x2="412" y2="55" stroke="#7e2f3c" stroke-width="2.4" marker-end="url(#f)"/><rect x="416" y="30" width="110" height="50" rx="10" fill="#ffd9e4" stroke="#7e2f3c"/><line x1="471" y1="30" x2="471" y2="80" stroke="#7e2f3c"/><text x="436" y="62" font-family="DejaVu Sans Mono, monospace" font-size="18" fill="#3d3934">8</text><circle cx="499" cy="55" r="4" fill="#7e2f3c"/><line x1="503" y1="55" x2="562" y2="55" stroke="#7e2f3c" stroke-width="2.4" marker-end="url(#f)"/><text x="580" y="61" font-family="DejaVu Sans Mono, monospace" font-size="15" fill="#3d3934">None</text><g font-family="Open Sans, sans-serif" font-size="12.5" fill="#6e675e"><text x="100" y="100">valeur</text><text x="152" y="100">suivant</text></g></svg>
+  <pre><code><span class="kw">class</span> Maillon:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, valeur, suivant):
+        <span class="fn">self</span>.valeur = valeur
+        <span class="fn">self</span>.suivant = suivant
+<span class="kw">class</span> ListeChainee:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>):
+        <span class="fn">self</span>.tete = <span class="kw">None</span>
+    <span class="kw">def</span> est_vide(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="fn">self</span>.tete <span class="kw">is</span> <span class="kw">None</span>
+    <span class="kw">def</span> ajouter_en_tete(<span class="fn">self</span>, x):
+        <span class="fn">self</span>.tete = Maillon(x, <span class="fn">self</span>.tete)
+    <span class="kw">def</span> longueur(<span class="fn">self</span>):
+        n = <span class="nb">0</span>
+        m = <span class="fn">self</span>.tete
+        <span class="kw">while</span> m <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>:
             n += <span class="nb">1</span>
-    <span class="kw">return</span> n
+            m = m.suivant
+        <span class="kw">return</span> n
+</code></pre>
+  <p>Ajouter en tête est rapide : deux opérations, quelle que soit la longueur. Le schéma de parcours <code>while m is not None: … m = m.suivant</code> sert pour toutes les méthodes (<code>somme</code>, <code>contient</code>, <code>maximum</code>…) et on le retrouvera avec les <a href="arbres.html">arbres</a>, où un nœud pointe vers deux autres nœuds.</p>
+  <p class="sqlx-q"><span class="num">A6</span>La classe est fournie avec <code>longueur</code> en exemple. Ajoute <code>contient(x)</code> et <code>somme()</code> en reprenant le même schéma de parcours.</p><div class="sqlx-box pyx" data-id="A6"><div class="sqlx-label"><span>🐍 contient et somme</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : contient et somme">class Maillon:
+    def __init__(self, valeur, suivant):
+        self.valeur = valeur
+        self.suivant = suivant
+class ListeChainee:
+    def __init__(self):
+        self.tete = None
+    def est_vide(self):
+        return self.tete is None
+    def ajouter_en_tete(self, x):
+        self.tete = Maillon(x, self.tete)
+    def longueur(self):
+        n = 0
+        m = self.tete
+        while m is not None:
+            n += 1
+            m = m.suivant
+        return n
+    def get(self, i):
+        m = self.tete
+        for _ in range(i):
+            m = m.suivant
+        return m.valeur
+    def __str__(self):
+        s = &quot;&quot;
+        m = self.tete
+        while m is not None:
+            s += str(m.valeur) + &quot; -&gt; &quot;
+            m = m.suivant
+        return s + &quot;None&quot;
 
-<span class="cm"># ── Rechercher le maximum ─────────────────────────────────────</span>
-<span class="kw">def</span> <span class="fn">meilleur</span>(promo):
-    champion = promo[<span class="nb">0</span>]        <span class="cm"># initialiser avec le 1er OBJET (jamais 0 ou None)</span>
-    <span class="kw">for</span> e <span class="kw">in</span> promo:
-        <span class="kw">if</span> e.note > champion.note:
-            champion = e
-    <span class="kw">return</span> champion             <span class="cm"># retourner l'OBJET entier, pas juste la note</span>
+    def contient(self, x):
+        ...
 
-<span class="cm"># ── Construire une sous-liste filtrée ─────────────────────────</span>
-<span class="kw">def</span> <span class="fn">admis</span>(promo):
-    resultat = []
-    <span class="kw">for</span> e <span class="kw">in</span> promo:
-        <span class="kw">if</span> e.note >= <span class="nb">10</span>:
-            resultat.<span class="fn">append</span>(e)
-    <span class="kw">return</span> resultat</code></pre>
+    def somme(self):
+        ...
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div>
+</section>
 
-      <div class="callout callout-danger">
-        <span class="callout-icon">🚨</span>
-        <div class="callout-body">
-          <strong>3 pièges des listes d'objets :</strong>
-          <ul>
-            <li><code>e.note()</code> → <code>TypeError</code> — <code>note</code> est un attribut, pas une méthode</li>
-            <li><code>if e.est_admis</code> (sans <code>()</code>) → toujours <code>True</code> — on compare un objet méthode</li>
-            <li><code>return total</code> <em>dans</em> la boucle → retourne seulement la première valeur</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+<section id="paradigmes">
+  <h2>🧭 Les paradigmes de programmation</h2>
+  <p>Un <strong>paradigme</strong> est une façon de concevoir un programme. Le même calcul (l'énergie moyenne des habitants) dans trois styles :</p>
+  <table>
+    <tr><th>Paradigme</th><th>Idée</th><th>Exemple</th></tr>
+    <tr><td><strong>Impératif</strong></td><td>Une suite d'instructions qui modifient des variables</td><td><code>s = 0</code> puis <code>for h in hab: s = s + h.energie</code></td></tr>
+    <tr><td><strong>Fonctionnel</strong></td><td>On compose des fonctions, sans modifier de variables</td><td><code>sum(map(lambda h: h.energie, hab)) / len(hab)</code></td></tr>
+    <tr><td><strong>Objet</strong></td><td>Des objets qui ont des données et des méthodes</td><td><code>imagine.energie_moyenne()</code></td></tr>
+  </table>
+  <p>Python permet les trois, et un même programme les mélange souvent. L'objet convient pour modéliser des entités qui ont un <strong>état</strong> (habitants, comptes, piles…), le fonctionnel pour enchaîner des transformations de données.</p>
+</section>
 
-    <!-- ══════════════════════════════════════
-         HÉRITAGE & POLYMORPHISME
-         ══════════════════════════════════════ -->
-    <section id="heritage">
-      <h2>👨‍👩‍👧 Héritage &amp; Polymorphisme</h2>
-      <p>L'<strong>héritage</strong> permet à une classe fille de réutiliser et spécialiser le comportement d'une classe parente. La classe fille hérite <em>automatiquement</em> de tous les attributs et méthodes de la classe parente.</p>
+<section id="methode">
+  <h2>🧭 Méthode bac</h2>
+  <ol>
+    <li>Repérer dans l'énoncé les <strong>attributs</strong> de chaque classe (souvent dans le constructeur) et leur type.</li>
+    <li>Pour une méthode : écrire <code>def nom(self, …):</code>, puis se demander ce qu'elle doit <strong>renvoyer</strong>.</li>
+    <li>Pour une liste d'objets : <code>for x in self.liste:</code> puis lire <code>x.attribut</code>.</li>
+    <li>Pour « que vaut… / qu'affiche… » : <strong>dessiner</strong> les objets et les références (flèches) avant de répondre.</li>
+  </ol>
+  <div class="callout callout-purple"><span class="callout-icon">✍️</span><div class="callout-body"><h4>Maîtrise de la langue</h4><p style="margin-bottom:0">Les justifications se rédigent en phrases complètes : elles comptent dans la note de l'écrit (2 points sur 20 à partir de la session 2027).</p></div></div>
+</section>
 
-      <div id="heritage-syntaxe">
-        <h3>Syntaxe de base</h3>
-<pre><code><span class="kw">class</span> <span class="cl">Animal</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom):
-        <span class="sf">self</span>.nom = nom
-    <span class="kw">def</span> <span class="fn">parler</span>(<span class="sf">self</span>):
-        <span class="kw">return</span> <span class="st">"..."</span>
-    <span class="kw">def</span> <span class="fn">afficher</span>(<span class="sf">self</span>):
-        <span class="kw">print</span>(<span class="sf">self</span>.nom, <span class="st">"dit :"</span>, <span class="sf">self</span>.<span class="fn">parler</span>())
+<section id="pieges">
+  <h2>⚠️ Pièges classiques</h2>
+  <ul>
+    <li>Oublier <code>self</code> comme premier paramètre d'une méthode → <code>TypeError … takes 0 positional arguments but 1 was given</code>.</li>
+    <li>Écrire <code>nom = nom</code> au lieu de <code>self.nom = nom</code> → l'attribut n'existe pas (<code>AttributeError</code>).</li>
+    <li>Oublier les parenthèses : <code>h.description</code> désigne la méthode, <code>h.description()</code> l'appelle.</li>
+    <li>Confondre <code>print</code> et <code>return</code> dans une méthode → elle renvoie <code>None</code>.</li>
+    <li>Créer une liste en dehors du constructeur → tous les objets partagent la même liste.</li>
+    <li>Croire que <code>b = a</code> copie un objet : c'est un alias.</li>
+    <li>Oublier <code>m = m.suivant</code> dans un parcours de liste chaînée → boucle infinie.</li>
+    <li>Dans un programme qui utilise une Pile, accéder à <code>p.contenu</code> au lieu des méthodes : il ne marche plus si l'implémentation change.</li>
+  </ul>
+</section>
+<section id="exercices"><h2>🏋️ Exercices</h2><p>Les exercices papier sont aussi à la fin du <a href="fiches/TNSI-S03-POO-Livret.pdf" target="_blank" rel="noopener">livret</a>. Écris d'abord ta réponse <strong>sur papier</strong> (comme au bac), puis vérifie. Les exercices de code de la page ont un bouton <strong>✔ Vérifier</strong> : toute solution correcte est acceptée.</p><h3>A. Vocabulaire et diagrammes</h3><div class="exercise"><div class="exercise-header"><span class="exercise-level level-facile">Facile</span><span class="exercise-title">Exercice 1 · Repérer le vocabulaire</span></div><div class="exercise-body"><p>Dans le code ci-dessous, nomme la classe, les attributs, les méthodes et les instances. Qu'affiche la dernière ligne ? Que vaut self pendant cet appel ?</p><pre><code><span class="kw">class</span> Cadeau:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, nom, categorie):
+        <span class="fn">self</span>.nom = nom
+        <span class="fn">self</span>.categorie = categorie
+    <span class="kw">def</span> est_gourmand(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="fn">self</span>.categorie == <span class="st">&quot;gourmandise&quot;</span>
 
-<span class="kw">class</span> <span class="cl">Chien</span>(<span class="cl">Animal</span>):       <span class="cm"># Chien hérite de Animal</span>
-    <span class="kw">def</span> <span class="fn">parler</span>(<span class="sf">self</span>):       <span class="cm"># surcharge (override) de parler</span>
-        <span class="kw">return</span> <span class="st">"Woof !"</span>
+c1 = Cadeau(<span class="st">&quot;Mochi à la fraise&quot;</span>, <span class="st">&quot;gourmandise&quot;</span>)
+c2 = Cadeau(<span class="st">&quot;Carnet kawaii&quot;</span>, <span class="st">&quot;papeterie&quot;</span>)
+<span class="fn">print</span>(c2.est_gourmand())</code></pre><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>Classe : Cadeau. Attributs : nom, categorie. Méthodes : __init__ (constructeur), est_gourmand. Instances : c1, c2. La dernière ligne affiche False ; pendant l'appel, self vaut c2.</p></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-facile">Facile</span><span class="exercise-title">Exercice 2 · Du code au diagramme, et retour</span></div><div class="exercise-body"><p>a) Dessine le diagramme de la classe Cadeau de l'exercice 1. b) Écris le constructeur de la classe Salle décrite par ce diagramme : nom, capacite, occupants (liste vide au départ) ; méthodes entrer(habitant) et est_pleine().</p><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>a) Cadeau | nom, categorie | __init__(nom, categorie), est_gourmand(). b) def __init__(self, nom, capacite): self.nom = nom ; self.capacite = capacite ; self.occupants = []</p></div></div></div></div><h3>B. Prédire, alias, interactions</h3><div class="exercise"><div class="exercise-header"><span class="exercise-level level-facile">Facile</span><span class="exercise-title">Exercice 3 · Prédire l&#x27;affichage</span></div><div class="exercise-body"><p>Sans exécuter, écris ce qu'affiche ce programme.</p><pre><code>a = Habitant(<span class="st">&quot;Léo&quot;</span>, <span class="st">&quot;humain&quot;</span>, <span class="st">&quot;farceur&quot;</span>, <span class="st">&quot;Salle de jeux&quot;</span>)
+b = Habitant(<span class="st">&quot;Yuzu&quot;</span>, <span class="st">&quot;chat&quot;</span>, <span class="st">&quot;joueuse&quot;</span>, <span class="st">&quot;Salle de jeux&quot;</span>)
+a.participer(<span class="nb">4</span>)
+b.participer(<span class="nb">9</span>)
+<span class="fn">print</span>(a.energie, b.energie, b.est_fatigue())</code></pre><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>6 1 True : chaque habitant a sa propre énergie ; Yuzu passe à 1, qui est inférieur à 3.</p></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-moyen">Intermédiaire</span><span class="exercise-title">Exercice 4 · Alias</span></div><div class="exercise-body"><p>Dessine l'état de la mémoire (boîtes et flèches), puis écris ce qu'affiche le programme. Justifie par une phrase complète.</p><pre><code>h1 = Habitant(<span class="st">&quot;Pon&quot;</span>, <span class="st">&quot;tanuki&quot;</span>, <span class="st">&quot;dormeur&quot;</span>, <span class="st">&quot;Jardin&quot;</span>)
+h2 = h1
+h3 = Habitant(<span class="st">&quot;Pon&quot;</span>, <span class="st">&quot;tanuki&quot;</span>, <span class="st">&quot;dormeur&quot;</span>, <span class="st">&quot;Jardin&quot;</span>)
+h2.participer(<span class="nb">5</span>)
+<span class="fn">print</span>(h1.energie, h2.energie, h3.energie)</code></pre><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>5 5 10. L'affectation h2 = h1 ne crée pas de nouvel habitant : h1 et h2 désignent le même objet, qui a perdu 5 points, alors que h3 est un autre objet.</p></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-moyen">Intermédiaire</span><span class="exercise-title">Exercice 6 · __str__ d&#x27;une activité</span></div><div class="exercise-body"><p>Écris la méthode __str__ de la classe Activite pour qu'elle renvoie par exemple "Hanami (Jardin) : Haru, Pon" (les noms des participants séparés par des virgules).</p><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>def __str__(self): noms = [] ; for h in self.participants: noms.append(h.nom) ; return self.nom + " (" + self.salle + ") : " + ", ".join(noms)</p></div></div></div></div><h3>C. Structures de données</h3><div class="exercise"><div class="exercise-header"><span class="exercise-level level-moyen">Intermédiaire</span><span class="exercise-title">Exercice 7 · Interface et implémentation</span></div><div class="exercise-body"><p>Le Café remplace File par File2 dans son programme de file d'attente, sans changer une autre ligne, et tout fonctionne. Explique pourquoi en deux ou trois phrases, avec les mots interface et implémentation.</p><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>File et File2 ont la même interface (est_vide, enfiler, defiler, avec le comportement FIFO). Seule leur implémentation change (une liste ou deux piles). Le programme n'utilise que l'interface, il ne dépend donc pas de l'implémentation.</p></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-moyen">Intermédiaire</span><span class="exercise-title">Exercice 8 · Liste chaînée</span></div><div class="exercise-body"><p>a) Dessine la liste obtenue après L = ListeChainee() puis L.ajouter_en_tete(8), L.ajouter_en_tete(5), L.ajouter_en_tete(3). b) Écris la méthode maximum() (la liste est supposée non vide).</p><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>a) tete → 3 → 5 → 8 → None. b) m = self.tete ; best = m.valeur ; while m is not None: if m.valeur &gt; best: best = m.valeur ; m = m.suivant ; return best</p></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-facile">Facile</span><span class="exercise-title">Exercice 9 · Quel paradigme ?</span></div><div class="exercise-body"><p>Indique le paradigme principal de chaque extrait, avec une justification d'une phrase.</p><pre><code><span class="cm"># A</span>
+<span class="kw">def</span> doubles(lst):
+    <span class="kw">return</span> [<span class="nb">2</span> * x <span class="kw">for</span> x <span class="kw">in</span> lst]
+<span class="cm"># B</span>
+total = <span class="nb">0</span>
+<span class="kw">for</span> h <span class="kw">in</span> habitants:
+    total = total + h.energie
+<span class="cm"># C</span>
+karaoke.inscrire(yuna)</code></pre><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>A : fonctionnel (une nouvelle liste est renvoyée, rien n'est modifié). B : impératif (une boucle modifie total pas à pas). C : objet (on appelle une méthode d'une instance).</p></div></div></div></div><h3>D. Type bac</h3><p>Contextes inspirés de sujets d'écrit récents (laser game, « 6 qui prend »), avec des règles simplifiées : lis l'énoncé en entier, repère les attributs et leurs valeurs de départ, puis écris les méthodes une par une.</p><div class="exercise"><div class="exercise-header"><span class="exercise-level level-bac">Niveau bac</span><span class="exercise-title">Laser game · La classe Joueur</span></div><div class="exercise-body"><p style="margin:4px 0">Pendant une partie de laser game sur le campus, chaque veste connectée est représentée par un objet Joueur.</p><p style="margin:4px 0">• Le constructeur reçoit pseudo, identifiant (un entier) et equipe. Au départ, nb_tirs_emis vaut 0, liste_id_tirs_recus est vide et est_actif vaut True.</p><p style="margin:4px 0">• tir() : si le joueur est actif, nb_tirs_emis augmente de 1.</p><p style="margin:4px 0">• nb_tirs_recus() : renvoie le nombre de tirs reçus.</p><p style="margin:4px 0">• recevoir_tir(id_recu) : ajoute l'identifiant du tireur à liste_id_tirs_recus, sauf si c'est son propre identifiant ; dès 10 tirs reçus, le joueur n'est plus actif.</p><p style="margin:4px 0">• est_touche_par(id_tireur) : renvoie True si ce tireur l'a touché au moins une fois.</p><div class="sqlx-box pyx" data-id="B1"><div class="sqlx-label"><span>🐍 Laser game · La classe Joueur</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : Laser game · La classe Joueur">class Joueur:
+    def __init__(self, pseudo, identifiant, equipe):
+        ...
 
-<span class="kw">class</span> <span class="cl">Chat</span>(<span class="cl">Animal</span>):
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, interieur):
-        <span class="fn">super</span>().<span class="fn">__init__</span>(nom)  <span class="cm"># appelle le constructeur parent</span>
-        <span class="sf">self</span>.interieur = interieur
-    <span class="kw">def</span> <span class="fn">parler</span>(<span class="sf">self</span>):
-        <span class="kw">return</span> <span class="st">"Miaou !"</span>
+    def tir(self):
+        ...
 
-<span class="cm"># Polymorphisme : même interface, comportement différent selon le type réel</span>
-animaux = [<span class="cl">Chien</span>(<span class="st">"Rex"</span>), <span class="cl">Chat</span>(<span class="st">"Felix"</span>, <span class="kw">True</span>)]
-<span class="kw">for</span> a <span class="kw">in</span> animaux:
-    a.<span class="fn">afficher</span>()   <span class="cm"># appelle parler() → Chien puis Chat donnent des résultats différents</span></code></pre>
-      </div>
+    def nb_tirs_recus(self):
+        ...
 
-      <div id="super">
-        <h3><code>super()</code> : déléguer au parent</h3>
-        <p><code>super()</code> donne accès aux méthodes de la classe parente. Usage principal : dans <code>__init__</code> pour initialiser les attributs hérités sans les réécrire.</p>
+    def recevoir_tir(self, id_recu):
+        ...
 
-        <div class="compare">
-          <div class="compare-block bad">
-            <div class="compare-head">✗ Sans super() — duplication</div>
-<pre><code><span class="kw">class</span> <span class="cl">CompteEpargne</span>(<span class="cl">Compte</span>):
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, titulaire, solde, taux):
-        <span class="cm"># On réécrit ce que Compte fait déjà</span>
-        <span class="sf">self</span>.<span class="err">titulaire</span> = titulaire
-        <span class="sf">self</span>.<span class="err">solde</span>     = solde
-        <span class="sf">self</span>.taux      = taux</code></pre>
-          </div>
-          <div class="compare-block good">
-            <div class="compare-head">✓ Avec super() — délégation propre</div>
-<pre><code><span class="kw">class</span> <span class="cl">CompteEpargne</span>(<span class="cl">Compte</span>):
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, titulaire, solde, taux):
-        <span class="fn">super</span>().<span class="fn">__init__</span>(titulaire, solde)
-        <span class="sf">self</span>.taux = taux  <span class="cm"># spécifique à CompteEpargne</span>
+    def est_touche_par(self, id_tireur):
+        ...
 
-    <span class="kw">def</span> <span class="fn">capitaliser</span>(<span class="sf">self</span>):
-        self.<span class="fn">depot</span>(self.<span class="fn">solde</span>() * self.taux)</code></pre>
-          </div>
-        </div>
 
-        <p>On peut aussi utiliser <code>super()</code> pour <strong>étendre</strong> une méthode héritée (garder son comportement ET ajouter le sien) :</p>
-<pre><code><span class="kw">class</span> <span class="cl">PokemonElectrique</span>(<span class="cl">Pokemon</span>):
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible):
-        <span class="fn">super</span>().<span class="fn">attaquer</span>(cible)      <span class="cm"># d'abord l'attaque normale</span>
-        cible.paralysie = <span class="kw">True</span>       <span class="cm"># puis l'effet spécial</span></code></pre>
-      </div>
+kenji = Joueur(&quot;Kenji&quot;, 4, &quot;rouge&quot;)
+kenji.recevoir_tir(12)
+print(kenji.nb_tirs_recus(), kenji.est_touche_par(12))     # 1 True
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><pre><code><span class="kw">class</span> Joueur:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, pseudo, identifiant, equipe):
+        <span class="fn">self</span>.pseudo = pseudo
+        <span class="fn">self</span>.identifiant = identifiant
+        <span class="fn">self</span>.equipe = equipe
+        <span class="fn">self</span>.nb_tirs_emis = <span class="nb">0</span>
+        <span class="fn">self</span>.liste_id_tirs_recus = []
+        <span class="fn">self</span>.est_actif = <span class="kw">True</span>
 
-      <div id="polymorphisme">
-        <h3>Polymorphisme</h3>
-        <p>Le <strong>polymorphisme</strong> permet d'appeler la même méthode sur des objets de types différents, chacun répondant avec son propre comportement. Python détermine quelle version utiliser en regardant le <em>type réel</em> de l'objet (MRO).</p>
+    <span class="kw">def</span> tir(<span class="fn">self</span>):
+        <span class="kw">if</span> <span class="fn">self</span>.est_actif:
+            <span class="fn">self</span>.nb_tirs_emis = <span class="fn">self</span>.nb_tirs_emis + <span class="nb">1</span>
 
-<pre><code><span class="kw">class</span> <span class="cl">Pokemon</span>:
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible): cible.pdv -= <span class="nb">10</span>
+    <span class="kw">def</span> nb_tirs_recus(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="fn">len</span>(<span class="fn">self</span>.liste_id_tirs_recus)
 
-<span class="kw">class</span> <span class="cl">PokemonFeu</span>(<span class="cl">Pokemon</span>):
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible): cible.pdv -= <span class="nb">15</span>  <span class="cm"># surcharge — plus puissant</span>
+    <span class="kw">def</span> recevoir_tir(<span class="fn">self</span>, id_recu):
+        <span class="kw">if</span> id_recu != <span class="fn">self</span>.identifiant:
+            <span class="fn">self</span>.liste_id_tirs_recus.append(id_recu)
+            <span class="kw">if</span> <span class="fn">self</span>.nb_tirs_recus() &gt;= <span class="nb">10</span>:
+                <span class="fn">self</span>.est_actif = <span class="kw">False</span>
 
-<span class="kw">class</span> <span class="cl">PokemonEau</span>(<span class="cl">Pokemon</span>):
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible): cible.pdv -= <span class="nb">12</span>
+    <span class="kw">def</span> est_touche_par(<span class="fn">self</span>, id_tireur):
+        <span class="kw">return</span> id_tireur <span class="kw">in</span> <span class="fn">self</span>.liste_id_tirs_recus
+</code></pre></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-bac">Niveau bac</span><span class="exercise-title">Laser game · La base de l&#x27;équipe</span></div><div class="exercise-body"><p><em>La classe Joueur de l'exercice précédent est fournie dans l'éditeur.</em></p><p style="margin:4px 0">À la fin de la partie, chaque joueur rejoint la base de son équipe, qui calcule le score.</p><p style="margin:4px 0">• Base(equipe, ids_equipe) : ids_equipe est la liste des identifiants des joueurs de l'équipe ; le score vaut 1000 au départ.</p><p style="margin:4px 0">• recolter(joueur) : si le joueur n'est pas de cette équipe, renvoie False sans rien changer. Sinon : +5 points par tir émis ; pour chaque tir reçu, −20 si c'est un tir ami (identifiant de l'équipe), −10 sinon ; renvoie True.</p><div class="sqlx-box pyx" data-id="B2"><div class="sqlx-label"><span>🐍 Laser game · La base de l&#x27;équipe</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : Laser game · La base de l&#x27;équipe">class Joueur:
+    def __init__(self, pseudo, identifiant, equipe):
+        self.pseudo = pseudo
+        self.identifiant = identifiant
+        self.equipe = equipe
+        self.nb_tirs_emis = 0
+        self.liste_id_tirs_recus = []
+        self.est_actif = True
 
-<span class="cm"># Polymorphisme : même appel, comportements différents</span>
-equipe = [<span class="cl">PokemonFeu</span>(<span class="st">"Salamèche"</span>, <span class="nb">39</span>), <span class="cl">PokemonEau</span>(<span class="st">"Carapuce"</span>, <span class="nb">44</span>)]
-cible  = <span class="cl">Pokemon</span>(<span class="st">"Pikachu"</span>, <span class="st">"Élec"</span>, <span class="nb">35</span>)
-<span class="kw">for</span> p <span class="kw">in</span> equipe:
-    p.<span class="fn">attaquer</span>(cible)   <span class="cm"># chaque p applique SA version de attaquer</span></code></pre>
-      </div>
+    def tir(self):
+        if self.est_actif:
+            self.nb_tirs_emis = self.nb_tirs_emis + 1
 
-      <div id="isinstance">
-        <h3><code>isinstance()</code></h3>
-        <p><code>isinstance(obj, Classe)</code> retourne <code>True</code> si l'objet est une instance de la classe <strong>ou d'une de ses sous-classes</strong>.</p>
-<pre><code>s = <span class="cl">PokemonFeu</span>(<span class="st">"Salamèche"</span>, <span class="nb">39</span>)
-<span class="fn">isinstance</span>(s, <span class="cl">PokemonFeu</span>)  <span class="cm"># True</span>
-<span class="fn">isinstance</span>(s, <span class="cl">Pokemon</span>)     <span class="cm"># True  — un PokemonFeu EST AUSSI un Pokemon</span>
-<span class="fn">isinstance</span>(s, <span class="cl">PokemonEau</span>)  <span class="cm"># False</span></code></pre>
-      </div>
-    </section>
+    def nb_tirs_recus(self):
+        return len(self.liste_id_tirs_recus)
 
-    <!-- ══════════════════════════════════════
-         CARTE DES PIÈGES
-         ══════════════════════════════════════ -->
-    <section id="pieges">
-      <div class="callout callout-danger">
-        <span class="callout-icon">🚨</span>
-        <div class="callout-body">
-          <h4>Carte des pièges POO — à mémoriser pour le bac</h4>
-          <table class="piege-table">
-            <tr><th>Situation</th><th>Erreur fréquente</th><th>Bonne pratique</th></tr>
-            <tr><td>Nom du constructeur</td><td><code class="err">def init(self)</code></td><td><code>def __init__(self)</code></td></tr>
-            <tr><td>Déclarer un attribut</td><td><code class="err">nom = valeur</code> (local)</td><td><code>self.nom = valeur</code></td></tr>
-            <tr><td>Constructeur</td><td><code class="err">return self</code> à la fin</td><td>Pas de <code>return</code></td></tr>
-            <tr><td>Instanciation</td><td><code class="err">Classe.__init__("x")</code></td><td><code>Classe("x")</code></td></tr>
-            <tr><td>Lire un attribut</td><td><code class="err">objet.attribut()</code></td><td><code>objet.attribut</code></td></tr>
-            <tr><td>Appeler une méthode</td><td><code class="err">objet.methode</code></td><td><code>objet.methode()</code></td></tr>
-            <tr><td>Opérateur logique</td><td><code class="err">AND</code>, <code class="err">&&</code></td><td><code>and</code></td></tr>
-            <tr><td>Mutateur</td><td><code class="err">return self.attr</code></td><td>Pas de <code>return</code></td></tr>
-            <tr><td>Méthode bool en boucle</td><td><code class="err">if e.est_admis</code></td><td><code>if e.est_admis()</code></td></tr>
-            <tr><td>Chercher le max</td><td>Initialiser avec <code class="err">0</code> ou <code class="err">None</code></td><td>Initialiser avec <code>liste[0]</code></td></tr>
-            <tr><td><code>return</code> cumulatif</td><td>Return <em>dans</em> la boucle</td><td>Return <em>après</em> la boucle</td></tr>
-            <tr><td>Héritage — déclarer</td><td><code class="err">class Enfant:</code></td><td><code>class Enfant(Parent):</code></td></tr>
-            <tr><td>Héritage — init parent</td><td>Oublier <code>super().__init__()</code></td><td><code>super().__init__(...)</code> en 1ère ligne</td></tr>
-            <tr><td>Étendre une méthode</td><td>Réécrire toute la logique parent</td><td><code>super().methode()</code> + ajouts</td></tr>
-          </table>
-        </div>
-      </div>
-    </section>
+    def recevoir_tir(self, id_recu):
+        if id_recu != self.identifiant:
+            self.liste_id_tirs_recus.append(id_recu)
+            if self.nb_tirs_recus() &gt;= 10:
+                self.est_actif = False
 
-    <!-- ══════════════════════════════════════
-         EXERCICES
-         ══════════════════════════════════════ -->
-    <section id="exercices">
-      <h2>🏋️ Exercices</h2>
+    def est_touche_par(self, id_tireur):
+        return id_tireur in self.liste_id_tirs_recus
 
-      <div class="exercise">
-        <div class="exercise-header">
-          <span class="exercise-level level-moyen">Intermédiaire</span>
-          <span class="exercise-title">Listes d'objets — Promotion d'élèves</span>
-        </div>
-        <div class="exercise-body">
-          <p>La classe <code>Eleve</code> possède <code>nom</code>, <code>note</code>, <code>absences</code> et une méthode <code>est_admis()</code> (note ≥ 10 et absences &lt; 5). Écrire :</p>
-          <ul>
-            <li><code>moyenne(promo)</code> — moyenne des notes (0 si liste vide)</li>
-            <li><code>compter_admis(promo)</code> — compte les élèves admis en appelant <code>est_admis()</code></li>
-            <li><code>meilleur_eleve(promo)</code> — retourne l'objet <code>Eleve</code> ayant la note la plus haute</li>
-          </ul>
-          <button class="toggle-correction">▼ Voir la correction</button>
-          <div class="correction"><div class="correction-box"><h5>✅ Correction</h5>
-<pre><code><span class="kw">class</span> <span class="cl">Eleve</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, note, absences=<span class="nb">0</span>):
-        <span class="sf">self</span>.nom = nom; <span class="sf">self</span>.note = note; <span class="sf">self</span>.absences = absences
-    <span class="kw">def</span> <span class="fn">est_admis</span>(<span class="sf">self</span>):
-        <span class="kw">return</span> <span class="sf">self</span>.note >= <span class="nb">10</span> <span class="kw">and</span> <span class="sf">self</span>.absences < <span class="nb">5</span>
+class Base:
+    def __init__(self, equipe, ids_equipe):
+        ...
 
-<span class="kw">def</span> <span class="fn">moyenne</span>(promo):
-    <span class="kw">if</span> <span class="fn">len</span>(promo) == <span class="nb">0</span>: <span class="kw">return</span> <span class="nb">0</span>
-    total = <span class="nb">0</span>
-    <span class="kw">for</span> e <span class="kw">in</span> promo: total += e.note
-    <span class="kw">return</span> total / <span class="fn">len</span>(promo)
+    def recolter(self, joueur):
+        ...
 
-<span class="kw">def</span> <span class="fn">compter_admis</span>(promo):
-    n = <span class="nb">0</span>
-    <span class="kw">for</span> e <span class="kw">in</span> promo:
-        <span class="kw">if</span> e.<span class="fn">est_admis</span>(): n += <span class="nb">1</span>  <span class="cm"># () obligatoires !</span>
-    <span class="kw">return</span> n
 
-<span class="kw">def</span> <span class="fn">meilleur_eleve</span>(promo):
-    champion = promo[<span class="nb">0</span>]           <span class="cm"># 1er objet, pas 0 !</span>
-    <span class="kw">for</span> e <span class="kw">in</span> promo:
-        <span class="kw">if</span> e.note > champion.note:
-            champion = e
-    <span class="kw">return</span> champion</code></pre>
-          </div></div>
-        </div>
-      </div>
+rouge = Base(&quot;rouge&quot;, [4, 7])
+kenji = Joueur(&quot;Kenji&quot;, 4, &quot;rouge&quot;)
+kenji.tir(); kenji.tir()
+kenji.recevoir_tir(7)       # tir ami
+kenji.recevoir_tir(12)      # tir adverse
+rouge.recolter(kenji)
+print(rouge.score)          # 1000 + 10 - 20 - 10 = 980
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><pre><code><span class="kw">class</span> Base:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, equipe, ids_equipe):
+        <span class="fn">self</span>.equipe = equipe
+        <span class="fn">self</span>.ids_equipe = ids_equipe
+        <span class="fn">self</span>.score = <span class="nb">1000</span>
 
-      <div class="exercise">
-        <div class="exercise-header">
-          <span class="exercise-level level-bac">Niveau bac</span>
-          <span class="exercise-title">Héritage : Compte bancaire &amp; Compte épargne</span>
-        </div>
-        <div class="exercise-body">
-          <p>Créer une classe <code>Compte</code> avec un attribut privé <code>__solde</code>, des méthodes <code>solde()</code>, <code>depot(m)</code> et <code>retrait(m)</code> (lève une erreur si solde insuffisant). Puis une classe <code>CompteEpargne</code> héritant de <code>Compte</code> avec un <code>taux</code> et une méthode <code>capitaliser()</code> qui ajoute les intérêts.</p>
-          <button class="toggle-correction">▼ Voir la correction</button>
-          <div class="correction"><div class="correction-box"><h5>✅ Correction</h5>
-<pre><code><span class="kw">class</span> <span class="cl">Compte</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, titulaire, solde=<span class="nb">0</span>):
-        <span class="sf">self</span>.titulaire = titulaire
-        <span class="sf">self</span>.__solde   = solde        <span class="cm"># attribut privé</span>
-    <span class="kw">def</span> <span class="fn">solde</span>(<span class="sf">self</span>): <span class="kw">return</span> <span class="sf">self</span>.__solde
-    <span class="kw">def</span> <span class="fn">depot</span>(<span class="sf">self</span>, m): <span class="sf">self</span>.__solde += m
-    <span class="kw">def</span> <span class="fn">retrait</span>(<span class="sf">self</span>, m):
-        <span class="kw">if</span> m > <span class="sf">self</span>.__solde: <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"Solde insuffisant"</span>)
-        <span class="sf">self</span>.__solde -= m
-    <span class="kw">def</span> <span class="fn">afficher</span>(<span class="sf">self</span>):
-        <span class="kw">print</span>(<span class="sf">self</span>.titulaire, <span class="st">":"</span>, <span class="sf">self</span>.__solde, <span class="st">"€"</span>)
+    <span class="kw">def</span> recolter(<span class="fn">self</span>, joueur):
+        <span class="kw">if</span> joueur.equipe != <span class="fn">self</span>.equipe:
+            <span class="kw">return</span> <span class="kw">False</span>
+        <span class="fn">self</span>.score = <span class="fn">self</span>.score + <span class="nb">5</span> * joueur.nb_tirs_emis
+        <span class="kw">for</span> id_recu <span class="kw">in</span> joueur.liste_id_tirs_recus:
+            <span class="kw">if</span> id_recu <span class="kw">in</span> <span class="fn">self</span>.ids_equipe:
+                <span class="fn">self</span>.score = <span class="fn">self</span>.score - <span class="nb">20</span>
+            <span class="kw">else</span>:
+                <span class="fn">self</span>.score = <span class="fn">self</span>.score - <span class="nb">10</span>
+        <span class="kw">return</span> <span class="kw">True</span>
+</code></pre></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-bac">Niveau bac</span><span class="exercise-title">6 qui prend · La classe Carte</span></div><div class="exercise-body"><p style="margin:4px 0">Au club de jeux du campus, on code le jeu « 6 qui prend ». Les cartes vont de 1 à 104 et portent des « têtes de bœuf » (des points de pénalité) :</p><p style="margin:4px 0">• la carte 55 porte 7 têtes ;</p><p style="margin:4px 0">• sinon, un multiple de 11 en porte 5, un multiple de 10 en porte 3, un multiple de 5 en porte 2 ;</p><p style="margin:4px 0">• toutes les autres en portent 1.</p><p style="margin:4px 0">Écris la classe Carte : un attribut valeur, et les méthodes tetes(), est_superieure_a(autre) et difference(autre) (self.valeur − autre.valeur).</p><div class="sqlx-box pyx" data-id="B4"><div class="sqlx-label"><span>🐍 6 qui prend · La classe Carte</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="17" aria-label="Code Python : 6 qui prend · La classe Carte">class Carte:
+    def __init__(self, valeur):
+        ...
 
-<span class="kw">class</span> <span class="cl">CompteEpargne</span>(<span class="cl">Compte</span>):
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, titulaire, solde, taux):
-        <span class="fn">super</span>().<span class="fn">__init__</span>(titulaire, solde)
-        <span class="sf">self</span>.taux = taux
-    <span class="kw">def</span> <span class="fn">capitaliser</span>(<span class="sf">self</span>):
-        <span class="sf">self</span>.<span class="fn">depot</span>(<span class="sf">self</span>.<span class="fn">solde</span>() * <span class="sf">self</span>.taux)
+    def tetes(self):
+        ...
 
-ce = <span class="cl">CompteEpargne</span>(<span class="st">"Alice"</span>, <span class="nb">1000</span>, <span class="nb">0.03</span>)
-ce.<span class="fn">capitaliser</span>()
-ce.<span class="fn">afficher</span>()   <span class="cm"># Alice : 1030.0 €</span></code></pre>
-          </div></div>
-        </div>
-      </div>
+    def est_superieure_a(self, autre):
+        ...
 
-      <div class="exercise">
-        <div class="exercise-header">
-          <span class="exercise-level level-bac">Niveau bac</span>
-          <span class="exercise-title">Polymorphisme : hiérarchie Pokémon</span>
-        </div>
-        <div class="exercise-body">
-          <p>Créer une classe <code>Pokemon</code> avec <code>nom</code>, <code>type_p</code>, <code>pdv</code>, une méthode <code>attaquer(cible)</code> (−10 PV, min 0) et <code>est_vaincu()</code>. Créer les sous-classes <code>PokemonFeu</code> et <code>PokemonEau</code> avec leurs propres <code>attaquer</code> (dégâts différents). Écrire une fonction <code>duel(p1, p2)</code> qui simule un combat et retourne le gagnant.</p>
-          <button class="toggle-correction">▼ Voir la correction</button>
-          <div class="correction"><div class="correction-box"><h5>✅ Correction</h5>
-<pre><code><span class="kw">class</span> <span class="cl">Pokemon</span>:
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, type_p, pdv):
-        <span class="sf">self</span>.nom = nom; <span class="sf">self</span>.type = type_p; <span class="sf">self</span>.pdv = pdv
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible):
-        cible.pdv = <span class="fn">max</span>(<span class="nb">0</span>, cible.pdv - <span class="nb">10</span>)
-    <span class="kw">def</span> <span class="fn">est_vaincu</span>(<span class="sf">self</span>): <span class="kw">return</span> <span class="sf">self</span>.pdv <= <span class="nb">0</span>
-    <span class="kw">def</span> <span class="fn">afficher</span>(<span class="sf">self</span>): <span class="kw">print</span>(<span class="sf">self</span>.nom, <span class="st">"["</span> + <span class="sf">self</span>.type + <span class="st">"]"</span>, <span class="sf">self</span>.pdv, <span class="st">"PV"</span>)
+    def difference(self, autre):
+        ...
 
-<span class="kw">class</span> <span class="cl">PokemonFeu</span>(<span class="cl">Pokemon</span>):
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, pdv):
-        <span class="fn">super</span>().<span class="fn">__init__</span>(nom, <span class="st">"Feu"</span>, pdv)
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible):
-        cible.pdv = <span class="fn">max</span>(<span class="nb">0</span>, cible.pdv - <span class="nb">15</span>)   <span class="cm"># plus puissant</span>
 
-<span class="kw">class</span> <span class="cl">PokemonEau</span>(<span class="cl">Pokemon</span>):
-    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="sf">self</span>, nom, pdv):
-        <span class="fn">super</span>().<span class="fn">__init__</span>(nom, <span class="st">"Eau"</span>, pdv)
-    <span class="kw">def</span> <span class="fn">attaquer</span>(<span class="sf">self</span>, cible):
-        cible.pdv = <span class="fn">max</span>(<span class="nb">0</span>, cible.pdv - <span class="nb">12</span>)
+print(Carte(55).tetes(), Carte(22).tetes(), Carte(30).tetes(), Carte(15).tetes(), Carte(7).tetes())   # 7 5 3 2 1
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><pre><code><span class="kw">class</span> Carte:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, valeur):
+        <span class="fn">self</span>.valeur = valeur
 
-<span class="kw">def</span> <span class="fn">duel</span>(p1, p2):
-    <span class="kw">while</span> <span class="kw">not</span> p1.<span class="fn">est_vaincu</span>() <span class="kw">and</span> <span class="kw">not</span> p2.<span class="fn">est_vaincu</span>():
-        p1.<span class="fn">attaquer</span>(p2)
-        <span class="kw">if</span> <span class="kw">not</span> p2.<span class="fn">est_vaincu</span>(): p2.<span class="fn">attaquer</span>(p1)
-    <span class="kw">return</span> p1 <span class="kw">if</span> <span class="kw">not</span> p1.<span class="fn">est_vaincu</span>() <span class="kw">else</span> p2</code></pre>
-          </div></div>
-        </div>
-      </div>
-    </section>
+    <span class="kw">def</span> tetes(<span class="fn">self</span>):
+        <span class="kw">if</span> <span class="fn">self</span>.valeur == <span class="nb">55</span>:
+            <span class="kw">return</span> <span class="nb">7</span>
+        <span class="kw">if</span> <span class="fn">self</span>.valeur % <span class="nb">11</span> == <span class="nb">0</span>:
+            <span class="kw">return</span> <span class="nb">5</span>
+        <span class="kw">if</span> <span class="fn">self</span>.valeur % <span class="nb">10</span> == <span class="nb">0</span>:
+            <span class="kw">return</span> <span class="nb">3</span>
+        <span class="kw">if</span> <span class="fn">self</span>.valeur % <span class="nb">5</span> == <span class="nb">0</span>:
+            <span class="kw">return</span> <span class="nb">2</span>
+        <span class="kw">return</span> <span class="nb">1</span>
 
-    <!-- ══════════════════════════════════════
-         SYNTHÈSE
-         ══════════════════════════════════════ -->
-    <section class="synthese" id="synthese">
-      <h2>📌 Fiche synthèse</h2>
-      <div class="synthese-grid">
-        <div class="synthese-card"><h4>CLASSE</h4><ul>
-          <li><code>class Nom:</code> — PascalCase</li>
-          <li><code>__init__</code> = constructeur</li>
-          <li><code>self</code> = référence à l'objet</li>
-          <li>Attribut de classe vs d'instance</li>
-          <li><code>isinstance(obj, Classe)</code></li>
-        </ul></div>
-        <div class="synthese-card"><h4>MÉTHODES</h4><ul>
-          <li>Accesseur → <code>return</code></li>
-          <li>Mutateur → pas de <code>return</code></li>
-          <li><code>and</code>/<code>or</code>/<code>not</code> (minuscules)</li>
-          <li><code>objet.attr</code> ≠ <code>objet.meth()</code></li>
-        </ul></div>
-        <div class="synthese-card"><h4>ENCAPSULATION</h4><ul>
-          <li><code>attr</code> = public</li>
-          <li><code>_attr</code> = protégé (convention)</li>
-          <li><code>__attr</code> = privé (name mangling)</li>
-          <li>Getter/Setter pour les attributs privés</li>
-        </ul></div>
-        <div class="synthese-card"><h4>HÉRITAGE</h4><ul>
-          <li><code>class Fille(Parent):</code></li>
-          <li><code>super().__init__()</code></li>
-          <li>Override : redéfinir méthode</li>
-          <li>Polymorphisme : même nom, ≠ comportement</li>
-        </ul></div>
-        <div class="synthese-card"><h4>LISTES</h4><ul>
-          <li>Accumulateur avant la boucle</li>
-          <li><code>return</code> après la boucle</li>
-          <li><code>methode()</code> avec <code>()</code></li>
-          <li><code>liste[0]</code> pour init du max</li>
-        </ul></div>
-      </div>
-    </section>
+    <span class="kw">def</span> est_superieure_a(<span class="fn">self</span>, autre):
+        <span class="kw">return</span> <span class="fn">self</span>.valeur &gt; autre.valeur
 
-    <section class="quiz-section" id="qcm">
-      <h2>🧠 QCM</h2>
-      <p style="color:var(--text2);margin-bottom:1rem">Choisissez le nombre de questions et le niveau, puis lancez.</p>
-      <div id="quiz-container-poo"></div>
-    </section>
+    <span class="kw">def</span> difference(<span class="fn">self</span>, autre):
+        <span class="kw">return</span> <span class="fn">self</span>.valeur - autre.valeur
+</code></pre></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-bac">Niveau bac</span><span class="exercise-title">6 qui prend · Les rangées</span></div><div class="exercise-body"><p><em>La classe Carte de l'exercice précédent est fournie dans l'éditeur.</em></p><p style="margin:4px 0">Sur la table, chaque rangée est une liste de cartes posées dans l'ordre croissant.</p><p style="margin:4px 0">• Rangee(carte) : une rangée commence avec une carte.</p><p style="margin:4px 0">• derniere() : renvoie la dernière carte posée.</p><p style="margin:4px 0">• peut_recevoir(carte) : True si la carte est supérieure à la dernière.</p><p style="margin:4px 0">• total_tetes() : le nombre total de têtes de la rangée.</p><p style="margin:4px 0">• ajouter(carte) : si la rangée contient déjà 5 cartes, le joueur « prend » la rangée : la méthode renvoie son total de têtes et la rangée ne contient plus que la nouvelle carte. Sinon, la carte est ajoutée et la méthode renvoie 0.</p><div class="sqlx-box pyx" data-id="B5"><div class="sqlx-label"><span>🐍 6 qui prend · Les rangées</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : 6 qui prend · Les rangées">class Carte:
+    def __init__(self, valeur):
+        self.valeur = valeur
 
-    <!-- Navigation entre chapitres -->
+    def tetes(self):
+        if self.valeur == 55:
+            return 7
+        if self.valeur % 11 == 0:
+            return 5
+        if self.valeur % 10 == 0:
+            return 3
+        if self.valeur % 5 == 0:
+            return 2
+        return 1
+
+    def est_superieure_a(self, autre):
+        return self.valeur &gt; autre.valeur
+
+    def difference(self, autre):
+        return self.valeur - autre.valeur
+
+class Rangee:
+    def __init__(self, carte):
+        ...
+
+    def derniere(self):
+        ...
+
+    def peut_recevoir(self, carte):
+        ...
+
+    def total_tetes(self):
+        ...
+
+    def ajouter(self, carte):
+        ...
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><pre><code><span class="kw">class</span> Rangee:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, carte):
+        <span class="fn">self</span>.cartes = [carte]
+
+    <span class="kw">def</span> derniere(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="fn">self</span>.cartes[-<span class="nb">1</span>]
+
+    <span class="kw">def</span> peut_recevoir(<span class="fn">self</span>, carte):
+        <span class="kw">return</span> carte.est_superieure_a(<span class="fn">self</span>.derniere())
+
+    <span class="kw">def</span> total_tetes(<span class="fn">self</span>):
+        total = <span class="nb">0</span>
+        <span class="kw">for</span> c <span class="kw">in</span> <span class="fn">self</span>.cartes:
+            total = total + c.tetes()
+        <span class="kw">return</span> total
+
+    <span class="kw">def</span> ajouter(<span class="fn">self</span>, carte):
+        <span class="kw">if</span> <span class="fn">len</span>(<span class="fn">self</span>.cartes) == <span class="nb">5</span>:
+            pris = <span class="fn">self</span>.total_tetes()
+            <span class="fn">self</span>.cartes = [carte]
+            <span class="kw">return</span> pris
+        <span class="fn">self</span>.cartes.append(carte)
+        <span class="kw">return</span> <span class="nb">0</span>
+</code></pre></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-bac">Niveau bac</span><span class="exercise-title">Exercice 10 · Type bac : la playlist de Yuna</span></div><div class="exercise-body"><p>Classes Morceau(titre, artiste, duree) et Playlist(nom) avec une liste morceaux et une méthode ajouter(m). 1. Écris l'instruction qui crée le morceau Imagine de John Lennon (3 min 3 s). 2. Écris duree_totale() sans sum. 3. Écris plus_long(), qui renvoie le titre du morceau le plus long. 4. On exécute q = p puis q.ajouter(...). Que vaut len(p.morceaux) si p en contenait 1 ? Justifie.</p><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><p>1. Morceau("Imagine", "John Lennon", 183). 2. total = 0 ; for m in self.morceaux: total = total + m.duree ; return total. 3. on garde le meilleur, on renvoie meilleur.titre. 4. 2 : q = p ne copie pas la playlist, p et q désignent le même objet.</p></div></div></div></div><div class="exercise"><div class="exercise-header"><span class="exercise-level level-bac">Niveau bac</span><span class="exercise-title">La classe Duree (entraînement ECE)</span></div><div class="exercise-body"><p>Complète la classe : <code>en_secondes()</code>, <code>ajouter_secondes(n)</code> (minutes et secondes restent entre 0 et 59), <code>est_avant(autre)</code> et <code>__str__</code> (toujours deux chiffres, par exemple <code>"01:05:09"</code>). Vérifie avec le bouton ci-dessous, puis explique ton code à voix haute.</p><div class="sqlx-box pyx" data-id="D1"><div class="sqlx-label"><span>🐍 La classe Duree</span><span class="sqlx-status"></span></div><textarea spellcheck="false" autocapitalize="off" rows="22" aria-label="Code Python : La classe Duree">class Duree:
+    def __init__(self, h, m, s):
+        self.h = h
+        self.m = m
+        self.s = s
+
+    def en_secondes(self):
+        ...
+
+    def ajouter_secondes(self, n):
+        # ajoute n secondes et garde 0 &lt;= m &lt; 60 et 0 &lt;= s &lt; 60
+        ...
+
+    def est_avant(self, autre):
+        # True si self est strictement plus courte que autre
+        ...
+
+    def __str__(self):
+        # toujours 2 chiffres : &quot;01:05:09&quot;
+        ...
+
+
+d = Duree(1, 5, 9)
+print(d, d.en_secondes())
+</textarea><div class="sqlx-actions"><button class="sqlx-run pyx-run">▶ Exécuter</button><button class="pyx-check">✔ Vérifier</button><button class="pyx-reset">↺ Réinitialiser</button></div><div class="sqlx-out"></div></div><button class="toggle-correction">▼ Voir la correction</button><div class="correction"><div class="correction-box"><h5>✅ Correction</h5><pre><code><span class="kw">class</span> Duree:
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, h, m, s):
+        <span class="fn">self</span>.h = h
+        <span class="fn">self</span>.m = m
+        <span class="fn">self</span>.s = s
+    <span class="kw">def</span> en_secondes(<span class="fn">self</span>):
+        <span class="kw">return</span> <span class="nb">3600</span> * <span class="fn">self</span>.h + <span class="nb">60</span> * <span class="fn">self</span>.m + <span class="fn">self</span>.s
+    <span class="kw">def</span> ajouter_secondes(<span class="fn">self</span>, n):
+        t = <span class="fn">self</span>.en_secondes() + n
+        <span class="fn">self</span>.h = t // <span class="nb">3600</span>
+        <span class="fn">self</span>.m = t % <span class="nb">3600</span> // <span class="nb">60</span>
+        <span class="fn">self</span>.s = t % <span class="nb">60</span>
+    <span class="kw">def</span> est_avant(<span class="fn">self</span>, autre):
+        <span class="kw">return</span> <span class="fn">self</span>.en_secondes() &lt; autre.en_secondes()
+    <span class="kw">def</span> __str__(<span class="fn">self</span>):
+        <span class="kw">def</span> deux(x):
+            <span class="kw">return</span> (<span class="st">&quot;0&quot;</span> + <span class="fn">str</span>(x)) <span class="kw">if</span> x &lt; <span class="nb">10</span> <span class="kw">else</span> <span class="fn">str</span>(x)
+        <span class="kw">return</span> deux(<span class="fn">self</span>.h) + <span class="st">&quot;:&quot;</span> + deux(<span class="fn">self</span>.m) + <span class="st">&quot;:&quot;</span> + deux(<span class="fn">self</span>.s)
+</code></pre></div></div></div></div></section>
+
+<section id="tp">
+  <h2>⚡ TP — Le tournoi Pokémon</h2>
+  <p>Le TP se fait dans le <a href="https://alg77.github.io/maths-info/campus/poo.html" target="_blank" rel="noopener">Laboratoire POO</a> (exercices p1 à p7, vérifiés par tests). Étapes : la classe <code>Pokemon</code>, le combat, le duel, l'efficacité des types (Eau &gt; Feu &gt; Plante &gt; Eau), les attaques spéciales, puis le tournoi à élimination directe.</p>
+  <table>
+    <tr><th>Type</th><th>Attaque spéciale</th><th>Règle à coder</th></tr>
+    <tr><td><strong>Feu</strong></td><td>Brûlure</td><td>Après l'attaque, la cible perd 2 PV de plus</td></tr>
+    <tr><td><strong>Eau</strong></td><td>Carapace d'eau</td><td>Subit 2 dégâts de moins à chaque coup (jamais moins de 0) : elle éteint la brûlure</td></tr>
+    <tr><td><strong>Plante</strong></td><td>Vampigraine</td><td>L'attaquant récupère <code>d // 2</code> PV, où <code>d = degats_contre(cible)</code></td></tr>
+    <tr><td><strong>Électrique</strong></td><td>Paralysie</td><td>Une attaque sur trois (<code>nb_attaques % 3 == 0</code>) : la cible passe son prochain tour</td></tr>
+  </table>
+  <p>Le tournoi : 16 Pokémon tirés au sort, puis huitièmes de finale (8 matchs), quarts (4), demi-finales (2) et finale, soit 8 + 4 + 2 + 1 = 15 duels. Avec ces règles, chaque type gagne environ un tournoi sur quatre : on l'a vérifié en simulant des milliers de tournois. Fichier à rendre : <code>NOM-Prenom-TP4-pokemon.py</code>.</p>
+</section>
+
+<section id="heritage">
+  <h2>🌱 Pour aller plus loin : l'héritage <span class="hp-tag">Hors programme</span></h2>
+  <p><strong>Le problème.</strong> Dans le TP, <code>attaquer</code> contient une suite de <code>if self.type == "Feu"</code>, <code>elif self.type == "Plante"</code>… Ajouter un type oblige à modifier ces méthodes et risque de casser ce qui marchait.</p>
+  <p><strong>La solution.</strong> Une classe <strong>fille</strong> hérite d'une classe <strong>mère</strong> : elle récupère tous ses attributs et toutes ses méthodes, et on n'écrit que <strong>ce qui change</strong>.</p>
+  <svg role="img" aria-label="Diagramme d&#x27;héritage : PokemonFeu et PokemonEau héritent de Pokemon" style="width:100%;max-width:640px;height:auto;display:block;margin:1rem auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 458"><rect width="660" height="458" fill="#fff"/><rect x="205" y="10" width="250" height="245" rx="8" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M205,18 a8,8 0 0 1 8,-8 h234 a8,8 0 0 1 8,8 v24 h-250 z" fill="#ffd9e4" stroke="#7e2f3c" stroke-width="1.6"/><text x="330.0" y="32" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#3d3934">Pokemon</text><line x1="205" y1="159" x2="455" y2="159" stroke="#7e2f3c" stroke-width="1.2"/><text x="217" y="63" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">nom</text><text x="217" y="84" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">type</text><text x="217" y="105" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">pv</text><text x="217" y="126" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">pv_max</text><text x="217" y="147" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">attaque</text><text x="217" y="180" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">attaquer(cible)</text><text x="217" y="201" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">subir_degats(n)</text><text x="217" y="222" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">soigner(n)</text><text x="217" y="243" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">__str__()</text><path d="M330,255 l-11,18 l22,0 z" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M330,273 V297 H150 V325 M330,297 H510 V325" fill="none" stroke="#7e2f3c" stroke-width="1.6"/><text x="345" y="289" font-family="Open Sans, sans-serif" font-size="13" fill="#6e675e">hérite de (« est un »)</text><rect x="20" y="325" width="260" height="119" rx="8" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M20,333 a8,8 0 0 1 8,-8 h244 a8,8 0 0 1 8,8 v24 h-260 z" fill="#fce6cf" stroke="#7e2f3c" stroke-width="1.6"/><text x="150.0" y="347" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#3d3934">PokemonFeu</text><line x1="20" y1="390" x2="280" y2="390" stroke="#7e2f3c" stroke-width="1.2"/><text x="32" y="378" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">(rien de plus)</text><text x="32" y="411" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">__init__(nom, pv, attaque)</text><text x="32" y="432" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">attaquer(cible)  ← redéfinie</text><rect x="380" y="325" width="260" height="119" rx="8" fill="#fff" stroke="#7e2f3c" stroke-width="1.6"/><path d="M380,333 a8,8 0 0 1 8,-8 h244 a8,8 0 0 1 8,8 v24 h-260 z" fill="#dbe9fb" stroke="#7e2f3c" stroke-width="1.6"/><text x="510.0" y="347" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#3d3934">PokemonEau</text><line x1="380" y1="390" x2="640" y2="390" stroke="#7e2f3c" stroke-width="1.2"/><text x="392" y="378" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">(rien de plus)</text><text x="392" y="411" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">__init__(nom, pv, attaque)</text><text x="392" y="432" font-family="DejaVu Sans Mono, monospace" font-size="13.5" fill="#3d3934">subir_degats(n)  ← redéfinie</text></svg>
+  <pre><code><span class="kw">class</span> PokemonFeu(Pokemon):                      <span class="cm"># hérite de Pokemon</span>
+    <span class="kw">def</span> __init__(<span class="fn">self</span>, nom, pv, attaque):
+        <span class="fn">super</span>().__init__(nom, <span class="st">&quot;Feu&quot;</span>, pv, attaque)
+
+    <span class="kw">def</span> attaquer(<span class="fn">self</span>, cible):                  <span class="cm"># REDÉFINITION</span>
+        <span class="fn">super</span>().attaquer(cible)                 <span class="cm"># l&#x27;attaque de la classe mère…</span>
+        cible.subir_degats(<span class="nb">2</span>)                   <span class="cm"># … plus la brûlure</span></code></pre>
+  <ul>
+    <li>Le triangle vide se lit « <strong>est un</strong> » : un <code>PokemonFeu</code> est un <code>Pokemon</code>. Le losange, lui, se lit « possède ».</li>
+    <li>On dit qu'on <strong>redéfinit</strong> une méthode, et non qu'on la « surcharge » (la surcharge, c'est avoir plusieurs méthodes de même nom avec des paramètres différents, ce que Python ne fait pas directement).</li>
+    <li><strong>Intérêt</strong> : plus de <code>if</code> sur le type ; le code commun est écrit une seule fois ; ajouter un type Glace, c'est écrire une classe <code>PokemonGlace</code> sans toucher aux autres. La fonction <code>duel</code> marche sans modification avec toutes les classes filles : chacune utilise sa propre version d'<code>attaquer</code> (c'est le <strong>polymorphisme</strong>).</li>
+    <li>Attention : un <code>Dresseur</code> n'est pas un <code>Pokemon</code>. Il en possède : c'est une liste en attribut, pas de l'héritage.</li>
+  </ul>
+</section>
+
+<section class="synthese" id="synthese">
+  <h2>📌 Fiche synthèse</h2>
+  <div class="synthese-grid">
+    <div class="synthese-card"><h4>DÉFINIR UNE CLASSE</h4><ul><li><code>class Nom:</code> (majuscule)</li><li><code>__init__(self, …)</code> crée les attributs <code>self.a = …</code></li><li>Chaque méthode a <code>self</code> en premier paramètre</li><li>Diagramme : nom / attributs / méthodes</li></ul></div>
+    <div class="synthese-card"><h4>UTILISER DES OBJETS</h4><ul><li>Créer : <code>x = Nom(…)</code></li><li>Attribut <code>x.a</code> · méthode <code>x.m()</code></li><li><code>y = x</code> : alias, pas copie (<code>y is x</code>)</li><li><code>__str__</code> renvoie la chaîne de <code>print</code></li></ul></div>
+    <div class="synthese-card"><h4>BONNES PRATIQUES</h4><ul><li>Les méthodes renvoient (<code>return</code>)</li><li>Méthodes booléennes : <code>est_…</code></li><li>Chaque objet modifie son propre état</li><li>Liste d'objets créée dans <code>__init__</code></li></ul></div>
+    <div class="synthese-card"><h4>STRUCTURES</h4><ul><li>Interface (ce qu'on fait) ≠ implémentation (comment)</li><li>Pile LIFO · File FIFO</li><li>Liste chaînée : <code>while m is not None: … m = m.suivant</code></li><li>Paradigmes : impératif, fonctionnel, objet</li></ul></div>
+  </div>
+  <div class="fiche-link"><p><strong>📒 Livret de cours</strong> · la trace écrite complète, les exercices papier et l'autoévaluation.</p><a class="btn btn-primary" href="fiches/TNSI-S03-POO-Livret.pdf" target="_blank" rel="noopener">Ouvrir le livret (PDF)</a></div>
+</section>
+
+<section class="synthese bilan" id="bilan">
+  <h2>⚠ Bilan : ce que tu dois maîtriser</h2>
+  <p style="color:var(--text2)">La même autoévaluation que la dernière page du livret. Coche une case par ligne : ta progression est enregistrée sur cet appareil. Les références renvoient aux parties du livret, aux exercices papier et au <a href="https://alg77.github.io/maths-info/campus/poo.html" target="_blank" rel="noopener">laboratoire POO</a>.</p>
+  <table class="selfassess"><tr><th>Je sais…</th><th>Maîtrisé</th><th>À consolider</th><th>À retravailler</th></tr><tr><td>Utiliser le vocabulaire classe, objet, attribut, méthode.<span class="ref">I.2 · labo o5</span></td><td><input type="radio" name="a1" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a1" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a1" value="ko" aria-label="À retravailler"></td></tr><tr><td>Écrire une classe avec son constructeur.<span class="ref">II.1 · labo o1, o2</span></td><td><input type="radio" name="a2" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a2" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a2" value="ko" aria-label="À retravailler"></td></tr><tr><td>Lire et dessiner un diagramme de classe.<span class="ref">II.3 · labo m9 · ex. 2</span></td><td><input type="radio" name="a3" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a3" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a3" value="ko" aria-label="À retravailler"></td></tr><tr><td>Écrire une méthode qui modifie l&#x27;objet ou qui renvoie une valeur.<span class="ref">II.2 · labo o3, m1</span></td><td><input type="radio" name="a4" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a4" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a4" value="ko" aria-label="À retravailler"></td></tr><tr><td>Écrire une méthode qui reçoit un autre objet.<span class="ref">III.1 · labo m2</span></td><td><input type="radio" name="a5" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a5" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a5" value="ko" aria-label="À retravailler"></td></tr><tr><td>Prédire l&#x27;effet d&#x27;un alias.<span class="ref">III.2 · labo m3 · ex. 4</span></td><td><input type="radio" name="a6" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a6" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a6" value="ko" aria-label="À retravailler"></td></tr><tr><td>Écrire __str__.<span class="ref">III.3 · labo m4 · ex. 6</span></td><td><input type="radio" name="a7" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a7" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a7" value="ko" aria-label="À retravailler"></td></tr><tr><td>Parcourir une liste d&#x27;objets.<span class="ref">III.4 · labo m6, m7</span></td><td><input type="radio" name="a8" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a8" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a8" value="ko" aria-label="À retravailler"></td></tr><tr><td>Expliquer interface et implémentation.<span class="ref">IV.2 · labo s3, c3 · ex. 7</span></td><td><input type="radio" name="a9" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a9" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a9" value="ko" aria-label="À retravailler"></td></tr><tr><td>Écrire les classes Pile et File.<span class="ref">IV.1 · labo s1, s2</span></td><td><input type="radio" name="a10" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a10" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a10" value="ko" aria-label="À retravailler"></td></tr><tr><td>Parcourir une liste chaînée.<span class="ref">V · labo c1, c2 · ex. 8</span></td><td><input type="radio" name="a11" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a11" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a11" value="ko" aria-label="À retravailler"></td></tr><tr><td>Reconnaître un paradigme.<span class="ref">VI.1 · labo c4 · ex. 9</span></td><td><input type="radio" name="a12" value="ok" aria-label="Maîtrisé"></td><td><input type="radio" name="a12" value="mid" aria-label="À consolider"></td><td><input type="radio" name="a12" value="ko" aria-label="À retravailler"></td></tr></table>
+  <label for="prio" style="font-weight:700;color:#94516f">Mes priorités de révision avant le DST</label>
+  <textarea id="prio" class="prio" placeholder="Par exemple : refaire les alias (labo m3, exercice 4)…"></textarea>
+  <button type="button" class="checklist-reset" onclick="resetBilan()">↺ Réinitialiser</button>
+</section>
+<section class="quiz-section" id="qcm">
+  <h2>🧠 QCM</h2>
+  <p style="color:var(--text2);margin-bottom:1rem">60 questions sur tout le chapitre, en trois niveaux (vocabulaire, lecture de code, prédiction et conception). Choisis le nombre de questions et le niveau, puis lance : les questions sont tirées au hasard à chaque fois.</p>
+  <div id="quiz-container-poo"></div>
+</section>
     <div style="text-align:center;margin:2rem 0;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
-      <a href="graphes.html" class="btn btn-outline">← Graphes</a>
-      <a href="bases-de-donnees.html" class="btn btn-outline">Bases de données →</a>
+      <a href="bases-de-donnees.html" class="btn btn-outline">← S02 — Bases de données</a>
+      <a href="index.html" class="btn btn-outline">Tous les chapitres →</a>
     </div>
-
   </main>
 </div>
-
-<footer>
-  <p>NSI Terminale — <a href="../index.html">Accueil</a> · <a href="../quiz.html">QCM global</a></p>
-</footer>
-
-<!-- Scripts du site existant -->
-<script src="../js/questions.js"></script>
-<script src="../js/quiz.js"></script>
-<script src="../js/main.js"></script>
-
-<!-- Toggle corrections -->
+<footer><div class="wrap foot"><p>© 2026 Mme L. · Maths &amp; informatique</p><a href="../../../index.html#contact">Contact</a></div></footer>
+<script src="../js/questions.js"></script><script src="../js/quiz.js"></script><script src="../js/main.js"></script>
+<script>initChapterQuiz('poo', 'quiz-container-poo', 5);</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
+<script type="text/plain" id="pyx-tests-A1">
+h = Habitant("Kon", "renard", "fêtard", "Fête")
+for a in ["nom", "espece", "personnalite", "lieu_prefere", "energie"]:
+    assert hasattr(h, a), "Il manque l'attribut " + a + "."
+assert (h.nom, h.espece, h.personnalite, h.lieu_prefere) == ("Kon", "renard", "fêtard", "Fête"), "Un attribut ne contient pas la bonne valeur."
+assert h.energie == 10, "energie doit valoir 10 au départ."
+</script>
+<script type="text/plain" id="pyx-tests-A2">
+h = Habitant("Shiro", "chat", "mystérieux", "Café")
+d = h.description()
+assert d is not None, "description() doit RENVOYER la chaîne (return), pas l'afficher."
+assert d == "Shiro (chat, mystérieux)", "description() renvoie " + repr(d) + " au lieu de 'Shiro (chat, mystérieux)'."
+h = Habitant("Inès", "humain", "sportive", "Gymnase")
+h.participer(4)
+assert h.energie == 6, "Après participer(4), l'énergie doit valoir 6."
+assert h.est_fatigue() is False, "Avec 6 d'énergie, est_fatigue() doit renvoyer False."
+h.participer(4)
+assert h.energie == 2 and h.est_fatigue() is True, "Avec 2 d'énergie, est_fatigue() doit renvoyer True."
+h.participer(5)
+assert h.energie == 0, "L'énergie ne doit pas descendre en dessous de 0."
+h.se_reposer()
+assert h.energie == 10, "se_reposer() doit remettre l'énergie à 10."
+assert Habitant("A", "b", "c", "d").description() == "A (b, c)", "description() doit toujours fonctionner."
+</script>
+<script type="text/plain" id="pyx-tests-A4">
+c = Campus("Imagine Campus")
+assert c.nom == "Imagine Campus" and c.habitants == [], "Un campus neuf a un nom et une liste habitants vide."
+m = Habitant("Mochiko", "lapin", "douce", "Café"); s = Habitant("Shiro", "chat", "mystérieux", "Café"); t = Habitant("Tofu", "panda", "calme", "Dojo")
+for h in (m, s, t): c.ajouter(h)
+assert c.habitants == [m, s, t], "ajouter doit ajouter l'habitant (l'objet) à la fin de la liste."
+assert c.chercher("Shiro") is s, "chercher(\"Shiro\") doit renvoyer l'objet Shiro."
+assert c.chercher("Pikachu") is None, "chercher doit renvoyer None si personne ne porte ce nom."
+assert c.habitants_de("Café") == ["Mochiko", "Shiro"], "habitants_de(\"Café\") doit renvoyer ['Mochiko', 'Shiro'] (les noms, dans l'ordre)."
+assert c.habitants_de("Fablab") == [], "Aucun habitant au Fablab : liste vide."
+d = Campus("Autre")
+assert d.habitants == [], "Chaque campus doit avoir SA liste : self.habitants = [] dans le constructeur."
+</script>
+<script type="text/plain" id="pyx-tests-A5">
+p = Pile()
+assert p.est_vide() is True, "Une pile neuve doit être vide."
+p.empiler(1); p.empiler(2); p.empiler(3)
+assert p.est_vide() is False, "Après des empilements, la pile n'est pas vide."
+assert p.sommet() == 3, "Le sommet doit être le dernier élément empilé."
+assert p.depiler() == 3 and p.depiler() == 2, "depiler doit renvoyer les éléments dans l'ordre inverse (LIFO)."
+assert p.sommet() == 1, "sommet ne doit pas enlever l'élément."
+assert p.sommet() == 1, "sommet ne doit pas enlever l'élément."
+q = Pile(); q.empiler(9)
+assert p.sommet() == 1, "Deux piles différentes doivent être indépendantes."
+</script>
+<script type="text/plain" id="pyx-tests-A6">
+L = ListeChainee()
+assert L.somme() == 0, "La somme d'une liste vide vaut 0."
+assert L.contient(4) is False, "Une liste vide ne contient rien."
+for x in [8, 5, 3]: L.ajouter_en_tete(x)
+assert L.somme() == 16, "3 + 5 + 8 = 16."
+assert L.contient(5) is True and L.contient(8) is True, "contient doit trouver 5 et 8."
+assert L.contient(4) is False, "4 n'est pas dans la liste."
+</script>
+<script type="text/plain" id="pyx-tests-B1">
+j = Joueur("Kenji", 4, "rouge")
+assert (j.pseudo, j.identifiant, j.equipe) == ("Kenji", 4, "rouge"), "pseudo, identifiant ou equipe mal initialisé."
+assert j.nb_tirs_emis == 0 and j.liste_id_tirs_recus == [] and j.est_actif is True, "Au départ : nb_tirs_emis = 0, liste_id_tirs_recus = [] et est_actif = True."
+j.tir(); j.tir()
+assert j.nb_tirs_emis == 2, "Après deux tirs, nb_tirs_emis doit valoir 2."
+j.recevoir_tir(12); j.recevoir_tir(4)
+assert j.liste_id_tirs_recus == [12], "On n'enregistre pas un tir dont l'identifiant est celui du joueur lui-même."
+assert j.nb_tirs_recus() == 1, "nb_tirs_recus() doit renvoyer la longueur de la liste."
+assert j.est_touche_par(12) is True and j.est_touche_par(7) is False, "est_touche_par doit tester si l'identifiant est dans la liste des tirs reçus."
+for k in range(9): j.recevoir_tir(20 + k)
+assert j.est_actif is False, "Avec 10 tirs reçus, le joueur n'est plus actif."
+j.tir()
+assert j.nb_tirs_emis == 2, "Un joueur inactif ne peut plus tirer."
+</script>
+<script type="text/plain" id="pyx-tests-B2">
+b = Base("rouge", [4, 7])
+assert b.equipe == "rouge" and b.ids_equipe == [4, 7] and b.score == 1000, "Constructeur : equipe, ids_equipe et score = 1000."
+k = Joueur("Kenji", 4, "rouge"); k.tir(); k.tir(); k.recevoir_tir(7); k.recevoir_tir(12)
+assert b.recolter(k) is True, "recolter doit renvoyer True pour un joueur de l'équipe."
+assert b.score == 980, "Score attendu : 1000 + 2×5 − 20 (tir ami) − 10 (tir adverse) = 980, obtenu " + str(b.score) + "."
+v = Joueur("Yuzu", 12, "bleu"); v.tir()
+assert b.recolter(v) is False and b.score == 980, "Un joueur d'une autre équipe : renvoyer False sans changer le score."
+</script>
+<script type="text/plain" id="pyx-tests-B4">
+for v, t in [(55, 7), (22, 5), (99, 5), (30, 3), (100, 3), (15, 2), (85, 2), (7, 1), (1, 1), (104, 1)]:
+    assert Carte(v).tetes() == t, "La carte " + str(v) + " doit porter " + str(t) + " tête(s), obtenu " + str(Carte(v).tetes()) + ". Attention à l'ordre des tests : 55 d'abord."
+assert Carte(42).valeur == 42, "L'attribut valeur doit être initialisé."
+assert Carte(40).est_superieure_a(Carte(12)) is True and Carte(12).est_superieure_a(Carte(40)) is False, "est_superieure_a compare les valeurs."
+assert Carte(40).difference(Carte(33)) == 7, "difference : 40 − 33 = 7."
+</script>
+<script type="text/plain" id="pyx-tests-B5">
+r = Rangee(Carte(10))
+assert len(r.cartes) == 1 and r.derniere().valeur == 10, "Une rangée commence avec une seule carte : self.cartes = [carte]."
+assert r.peut_recevoir(Carte(12)) is True and r.peut_recevoir(Carte(8)) is False, "peut_recevoir : la carte doit être supérieure à la dernière."
+for v in [12, 15, 22, 30]:
+    assert r.ajouter(Carte(v)) == 0, "Tant que la rangée a moins de 5 cartes, ajouter renvoie 0."
+assert [c.valeur for c in r.cartes] == [10, 12, 15, 22, 30], "Les cartes doivent être ajoutées à la fin."
+assert r.total_tetes() == 3 + 1 + 2 + 5 + 3, "total_tetes : 3 + 1 + 2 + 5 + 3 = 14."
+assert r.ajouter(Carte(41)) == 14, "6e carte : le joueur prend la rangée, ajouter renvoie 14."
+assert [c.valeur for c in r.cartes] == [41], "Après la prise, la rangée ne contient que la nouvelle carte."
+</script>
+<script type="text/plain" id="pyx-tests-D1">
+d = Duree(1, 5, 9)
+assert d.en_secondes() == 3909, "1 h 5 min 9 s = 3909 s."
+assert str(d) == "01:05:09", "str(d) renvoie " + repr(str(d)) + " au lieu de '01:05:09'."
+d.ajouter_secondes(55)
+assert (d.h, d.m, d.s) == (1, 6, 4), "Après ajout de 55 s : 01:06:04."
+d.ajouter_secondes(3600 * 2 + 54 * 60)
+assert (d.h, d.m, d.s) == (4, 0, 4), "Après ajout de 2 h 54 min : 04:00:04."
+assert Duree(0, 59, 59).est_avant(Duree(1, 0, 0)) is True, "0:59:59 est avant 1:00:00."
+assert Duree(1, 0, 0).est_avant(Duree(1, 0, 0)) is False, "Une durée n'est pas strictement avant elle-même."
+assert str(Duree(12, 30, 0)) == "12:30:00", "Format attendu : '12:30:00'."
+</script>
 <script>
-document.querySelectorAll('.toggle-correction').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const corr = btn.nextElementSibling;
-    const open = corr.style.display === 'block';
-    corr.style.display = open ? 'none' : 'block';
-    btn.textContent = open ? '▼ Voir la correction' : '▲ Masquer';
+/* Éditeurs Python (Pyodide, chargé au premier clic) */
+(function(){
+  let pyP=null;
+  const HARNESS=`
+import sys, time
+def _lancer(src, tests):
+    ns = {"__name__": "__main__"}
+    t0 = time.time()
+    def tr(f, e, a):
+        if time.time() - t0 > 5:
+            sys.settrace(None)
+            raise TimeoutError("arrêté au bout de 5 s : boucle infinie ?")
+        return tr
+    sys.settrace(tr)
+    try:
+        try:
+            exec(compile(src, "<ton code>", "exec"), ns)
+        except SyntaxError as e:
+            print("Erreur de syntaxe ligne " + str(e.lineno) + " : " + str(e.msg)); return
+        except Exception as e:
+            print("Erreur : " + type(e).__name__ + " : " + str(e)); return
+        if tests is None: return
+        print("@@V")
+        try:
+            exec(tests, ns); print("@@OK")
+        except AssertionError as e:
+            print("@@KO" + str(e))
+        except Exception as e:
+            print("@@KOErreur pendant la vérification : " + type(e).__name__ + " : " + str(e))
+    finally:
+        sys.settrace(None)
+`;
+  function py(){if(!pyP){if(typeof loadPyodide==='undefined')return Promise.reject(new Error("Python n'a pas pu se charger (connexion ?). Utilise Spyder ou le Laboratoire POO."));pyP=loadPyodide().then(async p=>{await p.runPythonAsync(HARNESS);return p})}return pyP}
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  document.querySelectorAll('.pyx').forEach(box=>{
+    const ta=box.querySelector('textarea'),out=box.querySelector('.sqlx-out'),st=box.querySelector('.sqlx-status'),id=box.dataset.id,K='nsi-poo-tle-'+id,init=ta.value;
+    try{const v=localStorage.getItem(K);if(v!==null)ta.value=v}catch(e){}
+    ta.addEventListener('input',()=>{try{localStorage.setItem(K,ta.value)}catch(e){}});
+    ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end')}});
+    async function go(withTests){out.innerHTML='<div class="sqlx-msg sqlx-info">Chargement de Python… (la première fois, quelques secondes)</div>';
+      try{const p=await py();let buf=[];p.setStdout({batched:t=>buf.push(t)});p.setStderr({batched:t=>buf.push(t)});
+        const tests=withTests?document.getElementById('pyx-tests-'+id).textContent:null;p.globals.set('_s',ta.value);p.globals.set('_t',tests);await p.runPythonAsync('_lancer(_s, _t)');
+        let h='',txt=[];for(const l of buf){if(l==='@@V')continue;if(l==='@@OK'){h+='<div class="sqlx-msg sqlx-ok">✅ Bravo : tous les tests passent.</div>';st.textContent='✔ réussi'}else if(l.startsWith('@@KO'))h+='<div class="sqlx-msg sqlx-err">❌ '+esc(l.slice(4))+'</div>';else if(l.startsWith('Erreur'))h+='<div class="sqlx-msg sqlx-err">'+esc(l)+'</div>';else txt.push(l)}
+        out.innerHTML=(txt.length?'<pre><code>'+esc(txt.join('\n'))+'</code></pre>':(withTests?'':'<div class="sqlx-msg sqlx-info">Aucun affichage : utilise print().</div>'))+h}catch(e){out.innerHTML='<div class="sqlx-msg sqlx-err">'+esc(String(e.message||e))+'</div>'}}
+    box.querySelector('.pyx-run').addEventListener('click',()=>go(false));
+    box.querySelector('.pyx-check')?.addEventListener('click',()=>go(true));
+    box.querySelector('.pyx-reset').addEventListener('click',()=>{ta.value=init;try{localStorage.removeItem(K)}catch(e){};out.innerHTML='';st.textContent=''});
   });
-});
+})();
 </script>
-
 <script>
-  initChapterQuiz('poo', 'quiz-container-poo', 5);
+/* Bilan : progression enregistrée sur l'appareil */
+(function(){const KEY='nsi-poo-tle-bilan';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){st={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+document.querySelectorAll('.selfassess input[type="radio"]').forEach(function(r){if(st[r.name]===r.value){r.checked=true;r.closest('tr').classList.add('done');}
+r.addEventListener('change',function(){st[r.name]=r.value;r.closest('tr').classList.add('done');save();});});
+const p=document.getElementById('prio');if(p){p.value=st.prio||'';p.addEventListener('input',function(){st.prio=p.value;save();});}
+window.resetBilan=function(){st={};document.querySelectorAll('.selfassess input[type="radio"]').forEach(function(r){r.checked=false;r.closest('tr').classList.remove('done');});if(p)p.value='';try{localStorage.removeItem(KEY);}catch(e){}};})();
 </script>
-
-</body>
-</html>
+</body></html>
